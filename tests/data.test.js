@@ -13,8 +13,8 @@ test("map has 8 slots with names and coordinates inside 1600x900", () => {
   for (const p of mapSlots) assert.ok(p.x > 0 && p.x < 1600 && p.y > 0 && p.y < 900);
 });
 
-test("ships islands 1-5 with ids and names", () => {
-  assert.equal(levels.length, 5);
+test("ships islands 1-6 with ids and names", () => {
+  assert.equal(levels.length, 6);
   levels.forEach((l, i) => {
     assert.equal(l.id, `g1-l${i + 1}`);
     assert.equal(l.name, slotNames[i]);
@@ -112,5 +112,26 @@ test("a save that finished island 4 sees island 5 open; unlock-all opens all 5",
   assert.equal(isLevelUnlocked(st, 5), false);
   // Ada 4 bitmiş eski bir kayıt (unlockedLevel: 4) da 5. adayı açık görür.
   assert.equal(isLevelUnlocked({ ...createInitialState(), unlockedLevel: 4 }, 4), true);
-  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 4);
+});
+
+test("island 6 (Yanardağ Adası) brings the new types, all registered", () => {
+  const l6 = levels[5];
+  assert.equal(l6.id, "g1-l6");
+  assert.equal(l6.name, "Yanardağ Adası");
+  const fresh = (t) => l6.pool.filter((e) => !e.review && (!e.tests || e.tests.includes(t))).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
+  assert.deepEqual(fresh(0), ["g1-cubetop@1", "g1-memory-detail@1", "g1-steps@2", "g1-transform@2"]);
+  assert.deepEqual(fresh(1), fresh(0));
+  assert.deepEqual(fresh(2), ["g1-cubetop@2", "g1-memory-detail@2", "g1-steps@2", "g1-symmetry@3", "g1-transform@2"]);
+  assert.deepEqual(fresh(3), fresh(2));
+  for (const id of ["g1-cubetop", "g1-memory-detail"]) assert.ok(GENERATORS[id], id);
+});
+
+test("a save that finished island 5 sees island 6 open; unlock-all opens all 6", async () => {
+  const { createInitialState, recordTestResult, isLevelUnlocked, unlockAll } = await import("../js/state.js");
+  let st = createInitialState();
+  const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
+  for (let l = 0; l < 5; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
+  assert.equal(isLevelUnlocked(st, 5), true);
+  assert.equal(isLevelUnlocked({ ...createInitialState(), unlockedLevel: 5 }, 5), true);
+  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 5);
 });

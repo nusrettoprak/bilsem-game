@@ -18,7 +18,9 @@ import fold from "./fold.js";
 import partwhole from "./partwhole.js";
 import symmetry from "./symmetry.js";
 import memoryPos from "./memory-pos.js";
+import cubetop from "./cubetop.js";
+import memoryDetail from "./memory-detail.js";
 
 export const GENERATORS = Object.fromEntries(
-  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos].map((g) => [g.id, g]),
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos, cubetop, memoryDetail].map((g) => [g.id, g]),
 );
