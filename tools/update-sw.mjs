@@ -1,19 +1,12 @@
-// sw.js içindeki ASSETS listesini yeniden yazar ve CACHE_VERSION'ı günceller.
-// Her yayından önce çalıştırın: node tools/update-sw.mjs
+// sw.js içindeki ASSETS listesini ve CACHE_VERSION'ı (içerik özeti) günceller.
+// Her yayından önce çalıştırın: node tools/update-sw.mjs  (unutulursa npm test hata verir)
 import fs from "node:fs";
 import path from "node:path";
+import { listAssets, computeVersion } from "./sw-version.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-function walk(dir) {
-  const abs = path.join(root, dir);
-  if (!fs.existsSync(abs)) return [];
-  return fs.readdirSync(abs, { withFileTypes: true }).flatMap((d) =>
-    d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`],
-  );
-}
-const files = ["index.html", "manifest.webmanifest", ...walk("css"), ...walk("js"), ...walk("data"), ...walk("assets/img"), ...walk("assets/sounds"), ...walk("assets/audio"), ...walk("assets/questions")];
-const assets = ["./", ...files.sort().map((f) => `./${f}`)];
-const version = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 12);
+const assets = listAssets(root);
+const version = computeVersion(root, assets);
 
 const swPath = path.join(root, "sw.js");
 let src = fs.readFileSync(swPath, "utf8");

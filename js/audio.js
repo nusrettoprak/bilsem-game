@@ -27,7 +27,7 @@ export function initAudio() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (AC && !ctx) ctx = new AC();
-    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ctx && ctx.state !== "running") ctx.resume();
   } catch {
     ctx = null;
   }
@@ -43,6 +43,19 @@ export function initAudio() {
       /* yoksay */
     }
   }
+}
+
+// iOS uykudan/aramadan sonra sesi "interrupted" bırakabilir: geri dönünce yeniden başlat.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    try {
+      if (ctx && ctx.state !== "running") ctx.resume();
+      synth()?.resume?.();
+    } catch {
+      /* yoksay */
+    }
+  });
 }
 
 export function hasTurkishVoice() {
@@ -132,7 +145,7 @@ const SFX = {
 export function playSfx(name) {
   if (!settings.sound || !ctx || !SFX[name]) return;
   try {
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") ctx.resume();
     SFX[name]();
   } catch {
     /* yoksay */

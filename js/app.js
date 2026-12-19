@@ -12,6 +12,8 @@ const screens = { start, map, island, question, result };
 const root = document.getElementById("app");
 let state = loadState();
 let cleanup = null;
+let navLockTimer = null;
+const NAV_LOCK_MS = 350;
 
 export function registerScreen(name, mod) {
   screens[name] = mod;
@@ -39,6 +41,10 @@ export function navigate(name, params = {}) {
   }
   cleanup = null;
   root.innerHTML = "";
+  // Çift dokunuşun ikincisi yeni ekranda bir şeye basmasın.
+  root.classList.add("nav-lock");
+  clearTimeout(navLockTimer);
+  navLockTimer = setTimeout(() => root.classList.remove("nav-lock"), NAV_LOCK_MS);
   cleanup = screen.render(root, params, ctx) || null;
 }
 
