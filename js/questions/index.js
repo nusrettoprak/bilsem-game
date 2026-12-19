@@ -8,7 +8,8 @@ import transform from "./transform.js";
 import matrix from "./matrix.js";
 import memory from "./memory.js";
 import cubes from "./cubes.js";
+import analogy from "./analogy.js";
 
 export const GENERATORS = Object.fromEntries(
-  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes].map((g) => [g.id, g]),
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy].map((g) => [g.id, g]),
 );

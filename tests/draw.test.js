@@ -48,3 +48,12 @@ test("patternGrid draws a hole with ?", () => {
 test("isoCubes draws 3 faces per cube", () => {
   assert.equal((isoCubes([{ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }]).match(/<polygon/g) || []).length, 6);
 });
+
+test("analogyRow: A → B , C → ? in one wide row", async () => {
+  const { analogyRow } = await import("../js/draw.js");
+  const s = analogyRow(shape("circle"), shape("square"), shape("star"));
+  assert.match(s, /^<svg[^>]*viewBox="0 0 (\d+) 100"/);
+  assert.ok(+s.match(/viewBox="0 0 (\d+) 100"/)[1] >= 500);
+  assert.equal((s.match(/class="arrow"/g) || []).length, 2);
+  assert.match(s, /\?/);
+});

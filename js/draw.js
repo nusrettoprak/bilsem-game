@@ -210,3 +210,22 @@ export function isoCubes(cubes, { color = "blue", s = 40 } = {}) {
   const w = Math.max(...xs) - minX + m, h = Math.max(...ys) - minY + m;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">${body}</svg>`;
 }
+
+const ARROW = (x) =>
+  `<g class="arrow"><path d="M${x + 6} 50 L${x + 34} 50" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>` +
+  `<path d="M${x + 28} 38 L${x + 44} 50 L${x + 28} 62Z" fill="#8b5a2b"/></g>`;
+
+/** Benzeşim: "A → B   C → ?" tek satırda (her öğe 100x100). */
+export function analogyRow(a, b, c) {
+  const cell = 100, arrow = 50, sep = 50;
+  let x = 0;
+  const parts = [];
+  parts.push(place(a, x, 0, cell, cell)); x += cell;
+  parts.push(ARROW(x)); x += arrow;
+  parts.push(place(b, x, 0, cell, cell)); x += cell;
+  parts.push(`<line x1="${x + sep / 2}" y1="14" x2="${x + sep / 2}" y2="86" stroke="#c9b48a" stroke-width="4" stroke-dasharray="6 8" stroke-linecap="round"/>`); x += sep;
+  parts.push(place(c, x, 0, cell, cell)); x += cell;
+  parts.push(ARROW(x)); x += arrow;
+  parts.push(QMARK(x, 0, cell)); x += cell;
+  return wrap(parts.join(""), x, cell);
+}
