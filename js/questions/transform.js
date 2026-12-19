@@ -1,5 +1,7 @@
 // Döndürme: şeklin döndürülmüş halini bul (ayna görüntüleri çeldirici).
-import { polyomino, SAFE_COLORS } from "../draw.js";
+// D2 "Aynada nasıl görünür?": sağdaki dikey aynada görüntü. Seçenekler {şekil, ayna} × {olduğu gibi, 180° dönmüş};
+// dördünün de birbirine uzaklık izi aynı, karşılaştırarak bulunamaz.
+import { polyomino, mirrorStem, SAFE_COLORS } from "../draw.js";
 import { int, pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
 
 // Simetrisi olmayan (aynası kendisinden farklı) parçalar.
@@ -26,12 +28,31 @@ export const rot = (cells, times = 1) => {
 export const mirror = (cells) => norm(cells.map(([x, y]) => [-x, y]));
 export const orientations = (cells) => [0, 1, 2, 3].flatMap((t) => [cellsKey(rot(cells, t)), cellsKey(rot(mirror(cells), t))]);
 
+function mirrorQuestion(rng) {
+  const fig = FIGURES[pick(rng, Object.keys(FIGURES))];
+  const color = pick(rng, SAFE_COLORS);
+  const stem = rot(fig, int(rng, 0, 3));
+  const keys = [mirror(stem), stem, rot(stem, 2), rot(mirror(stem), 2)].map(cellsKey);
+  return {
+    id: gen.id,
+    type: gen.type,
+    prompt: "Aynada nasıl görünür?",
+    stem: { svg: mirrorStem(polyomino(stem, { color })) },
+    options: keys.map((k) => ({ svg: polyomino(keyCells(k), { color }) })),
+    optionKeys: keys,
+    answer: 0,
+    difficulty: 2,
+    meta: { stemCells: stem },
+  };
+}
+
 const gen = {
   id: "g1-transform",
   type: "transform",
-  difficulties: [1],
+  difficulties: [1, 2],
   make(rng, d) {
     requireDifficulty(gen, d);
+    if (d === 2) return mirrorQuestion(rng);
     const name = pick(rng, Object.keys(FIGURES));
     const fig = FIGURES[name];
     const other = FIGURES[pick(rng, Object.keys(FIGURES).filter((n) => n !== name))];
@@ -54,6 +75,7 @@ const gen = {
     };
   },
   check(q) {
+    if (q.difficulty === 2) return uniqueIndex(q.optionKeys, cellsKey(mirror(q.meta.stemCells)));
     const self = cellsKey(q.meta.stemCells);
     if (q.optionKeys.includes(self)) return -1;
     const rotations = new Set([1, 2, 3].map((t) => cellsKey(rot(q.meta.stemCells, t))));

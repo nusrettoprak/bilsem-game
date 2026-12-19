@@ -418,3 +418,14 @@ export function topGrid(cells, { cols = 3, rows = 3, color = "blue" } = {}) {
   s += `<rect x="${o}" y="${o}" width="${cols * SC}" height="${rows * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`;
   return wrap(s, cols * SC + 2 * o, rows * SC + 2 * o);
 }
+
+/** Ayna sorusu: şekil | kesik çizgili dikey ayna | "?" kutusu. svg: kare viewBox'lı şekil. */
+export function mirrorStem(svg) {
+  const s = 140, gap = 50;
+  return wrap(
+    place(svg, 0, 0, s, s) +
+      `<path d="M${s + gap / 2} 4 V${s - 4}" stroke="${FOLD_LINE}" stroke-width="5" stroke-dasharray="10 7"/>` +
+      QMARK(s + gap, 0, s),
+    2 * s + gap, s,
+  );
+}
