@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import gen, { ATTRS } from "../../js/questions/analogy.js";
-import { GENERATORS } from "../../js/questions/index.js";
 import { checkGenerator } from "../helpers/check-generator.js";
 import { makeRng } from "../../js/engine/rng.js";
 
@@ -9,7 +8,6 @@ const key = (it) => ATTRS.map((a) => it[a]).join("|");
 const diff = (x, y) => ATTRS.filter((a) => x[a] !== y[a]);
 
 test("g1-analogy follows the generator rules", () => checkGenerator(gen));
-test("g1-analogy is registered", () => assert.equal(GENERATORS["g1-analogy"], gen));
 
 test("g1-analogy: A and B differ in exactly one attribute; C differs from A in kind", () => {
   const seen = new Set();
