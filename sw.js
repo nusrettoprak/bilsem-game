@@ -1,12 +1,22 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "03dbaa31f57e";
+const CACHE_VERSION = "ad7ebd1d370c";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
+  "./assets/art/bg-beach.webp",
   "./assets/art/chest-closed.webp",
   "./assets/art/chest-open.webp",
   "./assets/art/coin.webp",
   "./assets/art/gem.webp",
+  "./assets/art/island-1.webp",
+  "./assets/art/island-2.webp",
+  "./assets/art/island-3.webp",
+  "./assets/art/island-4.webp",
+  "./assets/art/island-5.webp",
+  "./assets/art/island-6.webp",
+  "./assets/art/island-7.webp",
+  "./assets/art/island-8.webp",
+  "./assets/art/map-sea.webp",
   "./assets/art/parrot-fly.webp",
   "./assets/art/parrot-happy.webp",
   "./assets/art/parrot-idle.webp",
@@ -16,6 +26,14 @@ const ASSETS = [
   "./assets/art/pirate-happy.webp",
   "./assets/art/pirate-idle.webp",
   "./assets/art/pirate-wave.webp",
+  "./assets/art/scene-1.webp",
+  "./assets/art/scene-2.webp",
+  "./assets/art/scene-3.webp",
+  "./assets/art/scene-4.webp",
+  "./assets/art/scene-5.webp",
+  "./assets/art/scene-6.webp",
+  "./assets/art/scene-7.webp",
+  "./assets/art/scene-8.webp",
   "./assets/img/icon-180.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",

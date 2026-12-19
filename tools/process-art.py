@@ -30,9 +30,13 @@ ITEMS = {
     "chest-open": (512, "chest"),
     "coin": (128, None),
     "gem": (128, None),
+    **{f"island-{i}": (480, None) for i in range(1, 9)},
 }
+# Opak görseller (sahne ve arka planlar): çıktı adı -> ham ad. Genişlik OPAQUE_WIDTH'e küçültülür.
+OPAQUE = {**{f"scene-{i}": f"island-{i}-scene" for i in range(1, 9)}, "map-sea": "map-sea", "bg-beach": "bg-beach"}
+OPAQUE_WIDTH = 1600
 # Kopuk parça eşiği (en büyük parçaya oranla). parrot-happy: havada kalan tüneği at.
-KEEP_RATIO = {"parrot-happy": 0.3}
+KEEP_RATIO = {"parrot-happy": 0.3, **{f"island-{i}": 0.0005 for i in range(1, 9)}}  # adalarda martılar kalsın
 TALK_MAX_DIFF = 6.0  # baş dışındaki ortalama piksel farkı (0-255); üstündeyse konuşma karesi yazılmaz
 
 
@@ -144,6 +148,18 @@ def main():
         if name == "parrot-talk" and skip_talk:
             continue
         save(to_image(a, boxes[name], ITEMS[name][0]), name)
+
+    for name, raw in OPAQUE.items():
+        src = find_raw(raw)
+        if not src:
+            print(f"  ! {name}: ham görsel yok, atlandı")
+            continue
+        im = Image.open(src).convert("RGB")
+        h = round(im.height * OPAQUE_WIDTH / im.width)
+        im = im.resize((OPAQUE_WIDTH, h), Image.LANCZOS) if im.width > OPAQUE_WIDTH else im
+        p = OUT / f"{name}.webp"
+        im.save(p, "WEBP", quality=78, method=6)
+        print(f"  {p.relative_to(ROOT)}  {im.width}x{im.height}  {p.stat().st_size // 1024} KB")
 
     icon = find_raw("app-icon")
     if icon:

@@ -24,6 +24,9 @@ function webpInfo(file) {
     const bits = b.readUInt32LE(21);
     return { alpha: true, w: 1 + (bits & 0x3fff), h: 1 + ((bits >> 14) & 0x3fff) };
   }
+  if (chunk === "VP8 ") {
+    return { alpha: false, w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+  }
   return { alpha: false, w: 0, h: 0 };
 }
 
@@ -47,7 +50,7 @@ test("frames that are swapped share one canvas size", () => {
 
 test("art stays small and is precached", () => {
   const total = fs.readdirSync(ART).reduce((s, f) => s + fs.statSync(path.join(ART, f)).size, 0);
-  assert.ok(total <= 1.6 * 1024 * 1024, `assets/art is ${total} bytes`);
+  assert.ok(total <= 4.5 * 1024 * 1024, `assets/art is ${total} bytes`);
   assert.ok(listAssets(root).includes("./assets/art/parrot-idle.webp"));
 });
 
@@ -56,5 +59,26 @@ test("app icons are square PNGs of the right size", () => {
     const b = fs.readFileSync(path.join(root, `assets/img/icon-${s}.png`));
     assert.equal(b.readUInt32BE(16), s);
     assert.equal(b.readUInt32BE(20), s);
+  }
+});
+
+const ISLANDS = Array.from({ length: 8 }, (_, i) => `island-${i + 1}`);
+const OPAQUE = [...Array.from({ length: 8 }, (_, i) => `scene-${i + 1}`), "map-sea", "bg-beach"];
+
+test("map islands are transparent WebPs no taller than 640 (480 used)", () => {
+  for (const n of ISLANDS) {
+    assert.ok(fs.existsSync(file(n)), `${n}.webp missing`);
+    const i = webpInfo(file(n));
+    assert.ok(i.alpha, `${n} has no alpha`);
+    assert.ok(i.h <= 640 && i.h >= 300 && i.w <= 800, `${n}: ${i.w}x${i.h}`);
+  }
+});
+
+test("scenes and backgrounds are opaque WebPs at most 1600 wide", () => {
+  for (const n of OPAQUE) {
+    assert.ok(fs.existsSync(file(n)), `${n}.webp missing`);
+    const i = webpInfo(file(n));
+    assert.equal(i.alpha, false, `${n} should be opaque`);
+    assert.ok(i.w <= 1600 && i.w >= 1000 && i.h >= 800, `${n}: ${i.w}x${i.h}`);
   }
 });
