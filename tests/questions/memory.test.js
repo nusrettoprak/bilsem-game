@@ -15,3 +15,38 @@ test("g1-memory D1 shows one icon for 5 s and has no stem", () => {
     assert.equal(q.stem, null);
   }
 });
+
+test("g1-memory D2 shows 4 different objects for 6 s and asks which one was missing", () => {
+  for (let s = 1; s <= 200; s++) {
+    const q = gen.make(makeRng(s), 2);
+    assert.equal(q.memory.ms, 6000);
+    assert.equal(q.prompt, "Hangisi resimde yoktu?");
+    const shown = q.meta.shown;
+    assert.equal(shown.length, 4);
+    assert.equal(new Set(shown).size, 4);
+    const ans = q.optionKeys[q.answer];
+    assert.ok(!shown.includes(ans), `answer ${ans} was shown`);
+    for (const k of q.optionKeys) if (k !== ans) assert.ok(shown.includes(k), `${k} should have been shown`);
+  }
+});
+
+test("g1-memory D3 shows a row of 3 and asks which row was seen; exactly one option matches", () => {
+  const kinds = new Set();
+  for (let s = 1; s <= 200; s++) {
+    const q = gen.make(makeRng(s), 3);
+    assert.equal(q.memory.ms, 6000);
+    assert.equal(q.prompt, "Hangi sırayı gördün?");
+    const row = q.meta.shown.join("|");
+    assert.equal(q.meta.shown.length, 3);
+    assert.equal(new Set(q.optionKeys).size, 4);
+    assert.equal(q.optionKeys.filter((k) => k === row).length, 1);
+    assert.equal(q.optionKeys[q.answer], row);
+    for (const k of q.optionKeys) {
+      const items = k.split("|");
+      assert.equal(items.length, 3);
+      const same = items.filter((x) => q.meta.shown.includes(x)).length;
+      kinds.add(same === 3 ? "reordered" : "replaced");
+    }
+  }
+  assert.deepEqual([...kinds].sort(), ["reordered", "replaced"]);
+});
