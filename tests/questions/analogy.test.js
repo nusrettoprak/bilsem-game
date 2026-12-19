@@ -30,3 +30,4 @@ test("g1-analogy: answer is not the only option that differs from C", () => {
     assert.ok(q.optionKeys.includes(c), "C unchanged is a distractor");
   }
 });
+test("analogy is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });

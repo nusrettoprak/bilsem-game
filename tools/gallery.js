@@ -7,6 +7,8 @@ const NAMES = {
   "g1-sequence": "Örüntü", "g1-odd": "Farklı olan", "g1-count": "Sayma",
   "g1-patch": "Desen tamamlama", "g1-shadow": "Gölge", "g1-transform": "Döndürme",
   "g1-matrix": "Matris", "g1-memory": "Görsel hafıza", "g1-cubes": "Küpler",
+  "g1-analogy": "Şekil benzeşimi", "g1-analogy-obj": "Nesne ilişkisi", "g1-samerule": "Aynı kural",
+  "g1-steps": "Adım sayma", "g1-position": "Konum",
 };
 const DIFF = { 1: "kolay", 2: "orta", 3: "zor" };
 
@@ -18,7 +20,7 @@ let html = "";
 for (const gen of Object.values(GENERATORS)) {
   for (const d of gen.difficulties) {
     html += `<h2>${NAMES[gen.id] || gen.id} — ${DIFF[d]} <span class="meta">(${gen.id}, ${islandOf(gen.id)})</span></h2><div class="cards">`;
-    for (let seed = 1; seed <= 3; seed++) {
+    for (let seed = 1; seed <= 4; seed++) {
       try {
         const q = gen.make(makeRng(seed), d);
         const ok = gen.check(q) === q.answer;

@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "ee64de2239e3";
+const CACHE_VERSION = "f32a2a75b035";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
@@ -12,6 +12,7 @@ const ASSETS = [
   "./data/grade1/levels/level1.js",
   "./data/grade1/levels/level2.js",
   "./data/grade1/levels/level3.js",
+  "./data/grade1/levels/level4.js",
   "./index.html",
   "./js/app.js",
   "./js/art.js",

@@ -13,8 +13,8 @@ test("map has 8 slots with names and coordinates inside 1600x900", () => {
   for (const p of mapSlots) assert.ok(p.x > 0 && p.x < 1600 && p.y > 0 && p.y < 900);
 });
 
-test("batch A1 ships islands 1-3 with ids and names", () => {
-  assert.equal(levels.length, 3);
+test("ships islands 1-4 with ids and names", () => {
+  assert.equal(levels.length, 4);
   levels.forEach((l, i) => {
     assert.equal(l.id, `g1-l${i + 1}`);
     assert.equal(l.name, slotNames[i]);
@@ -41,11 +41,13 @@ test("every island builds 10 valid questions", () => {
   }
 });
 
-test("islands 2-3 mix in 20-30% review of earlier types", () => {
+test("islands 2-4 mix in 20-30% review of earlier types", () => {
+  const at = (e) => `${e.generator.id}@${e.difficulty}`;
   for (const l of levels.slice(1)) {
-    const earlier = new Set(levels.slice(0, levels.indexOf(l)).flatMap((x) => x.pool.filter((e) => !e.review).map((e) => e.generator.id)));
+    const earlier = new Set(levels.slice(0, levels.indexOf(l)).flatMap((x) => x.pool.filter((e) => !e.review).map(at)));
     const total = l.pool.reduce((s, e) => s + (e.weight ?? 1), 0);
-    const review = l.pool.filter((e) => earlier.has(e.generator.id)).reduce((s, e) => s + (e.weight ?? 1), 0);
+    const review = l.pool.filter((e) => earlier.has(at(e))).reduce((s, e) => s + (e.weight ?? 1), 0);
+    for (const e of l.pool) assert.equal(!!e.review, earlier.has(at(e)), `${l.id}: ${at(e)} review flag`);
     const share = review / total;
     assert.ok(share >= 0.2 && share <= 0.3, `${l.id}: ${share}`);
   }
@@ -56,7 +58,7 @@ test("every registered generator appears in some island", () => {
   for (const id of Object.keys(GENERATORS)) assert.ok(used.has(id), id);
 });
 
-test("islands 2-3 actually deliver 20-30% review questions on average", () => {
+test("islands 2-4 actually deliver 20-30% review questions on average", () => {
   for (const l of levels.slice(1)) {
     const reviewIds = new Set(l.pool.filter((e) => e.review).map((e) => `${e.generator.id}@${e.difficulty}`));
     let n = 0;
@@ -64,4 +66,22 @@ test("islands 2-3 actually deliver 20-30% review questions on average", () => {
     const share = n / 3000;
     assert.ok(share >= 0.2 && share <= 0.3, `${l.id}: ${share}`);
   }
+});
+
+test("island 4 (Ahtapot Adası) brings the new types, all registered", () => {
+  const l4 = levels[3];
+  assert.equal(l4.id, "g1-l4");
+  const fresh = l4.pool.filter((e) => !e.review).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
+  assert.deepEqual(fresh, ["g1-analogy-obj@1", "g1-analogy@1", "g1-position@1", "g1-samerule@1", "g1-sequence@2", "g1-steps@1"]);
+  for (const id of ["g1-analogy", "g1-analogy-obj", "g1-samerule", "g1-steps", "g1-position"]) assert.ok(GENERATORS[id], id);
+});
+
+test("a save that finished island 3 sees island 4 open; unlock-all opens all 4", async () => {
+  const { createInitialState, recordTestResult, isLevelUnlocked, unlockAll } = await import("../js/state.js");
+  let st = createInitialState();
+  const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
+  for (let l = 0; l < 3; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
+  assert.equal(isLevelUnlocked(st, 3), true);
+  assert.equal(isLevelUnlocked(st, 4), false);
+  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 3);
 });

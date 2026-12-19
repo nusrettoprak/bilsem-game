@@ -35,3 +35,4 @@ test("g1-samerule: answer is never the lone odd-one-out among the options", () =
     }
   }
 });
+test("samerule is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });

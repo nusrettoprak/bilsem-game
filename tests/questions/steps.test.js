@@ -20,3 +20,4 @@ test("g1-steps: ship and treasure share a row or column, 2-5 steps apart, inside
   }
   assert.deepEqual([...seen].sort(), [2, 3, 4, 5]);
 });
+test("steps is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });

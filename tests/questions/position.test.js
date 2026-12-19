@@ -62,3 +62,4 @@ test("g1-position: oracle survives option shuffling and keys carry no region lab
     assert.equal(gen.check(sh), order.indexOf(q.answer));
   }
 });
+test("position is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });

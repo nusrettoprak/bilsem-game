@@ -38,3 +38,4 @@ test("g1-analogy-obj: answer is not the only 'partner' object among options", ()
   }
   assert.equal(giveaway, 0);
 });
+test("analogy-obj is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });
