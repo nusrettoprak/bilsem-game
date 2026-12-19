@@ -41,6 +41,8 @@ const norm = (cells) => {
 const D4 = [([x, y]) => [x, y], ([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x],
   ([x, y]) => [-x, y], ([x, y]) => [x, -y], ([x, y]) => [y, x], ([x, y]) => [-y, -x]];
 const images = (cells) => new Set(D4.map((f) => norm(cells.map(f))));
+const diff = (a, b) => { const A = new Set(a.split("|")), B = new Set(b.split("|")); return [...A].filter((x) => !B.has(x)).length + [...B].filter((x) => !A.has(x)).length; };
+const classOf = (cells) => [...images(cells)].sort()[0];
 
 // 3×3'e sığan bütün boş olmayan merdivenler (sütun uzunlukları a>=b>=c).
 const STAIRS = [];
@@ -63,17 +65,29 @@ const gen = {
       const banned = images(cellsOf(foot));
       const ok = (cols) => !banned.has(norm(cellsOf(cols)));
       const front = Array.from({ length: W }, (_, x) => Math.max(...cubes.filter((c) => c.x === x).map((c) => c.z + 1)));
-      const sameCount = STAIRS.filter((c) => size(c) === n && ok(c));
-      const near = STAIRS.filter((c) => Math.abs(size(c) - n) === 1 && ok(c));
-      const others = STAIRS.filter(ok);
-      if (!sameCount.length) continue;
+      // Kare sayıları iki çift olur ({n, n, m, m}, m = n±1): sayı hiçbir seçeneği öne çıkarmaz.
+      // Hiçbir iki seçenek birbirinin döndürülmüş/aynalanmış hali olmaz (çocuk ikisini birden eleyemesin).
+      const used = new Set([classOf(cellsOf(foot))]);
+      const fresh = (cols) => ok(cols) && !used.has(classOf(cellsOf(cols)));
+      const take = (cols) => { used.add(classOf(cellsOf(cols))); return stairKey(cols); };
       const keys = [answer];
-      const add = (cols) => { if (cols && keys.length < 4 && !keys.includes(stairKey(cols))) keys.push(stairKey(cols)); };
-      add(pick(rng, sameCount));
-      if (ok(front)) add(front);
-      add(near.length ? pick(rng, near) : null);
-      for (let k = 0; keys.length < 4 && k < 100; k++) add(pick(rng, others));
+      const twin = fresh(front) && size(front) === n ? front : pick(rng, STAIRS.filter((c) => size(c) === n && fresh(c)));
+      if (!twin) continue;
+      keys.push(take(twin));
+      const frontFits = fresh(front) && Math.abs(size(front) - n) === 1;
+      const ms = frontFits ? [size(front)] : [n - 1, n + 1].filter((m) => new Set(STAIRS.filter((c) => size(c) === m && fresh(c)).map((c) => classOf(cellsOf(c)))).size >= 2);
+      if (!ms.length) continue;
+      const m = pick(rng, ms);
+      if (frontFits) keys.push(take(front));
+      while (keys.length < 4) {
+        const c = STAIRS.filter((x) => size(x) === m && fresh(x));
+        if (!c.length) break;
+        keys.push(take(pick(rng, c)));
+      }
       if (keys.length < 4) continue;
+      // "Diğerlerine en çok benzeyen" doğru cevap olmasın.
+      const sums = keys.map((a) => keys.reduce((t, b) => t + diff(a, b), 0));
+      if (sums.filter((v) => v <= sums[0]).length === 1) continue;
       const color = pick(rng, SAFE_COLORS);
       return {
         id: gen.id, type: gen.type, difficulty: d, answer: 0,

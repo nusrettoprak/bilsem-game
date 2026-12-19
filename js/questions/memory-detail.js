@@ -5,6 +5,8 @@
 import { CHARACTERS, SWITCHES, isVisible, switchKey, character } from "../characters.js";
 import { pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
 
+// Seçenek boyunda seçilemeyecek kadar küçük ayrıntılar (çizme konçu, pantolonla neredeyse aynı renk).
+const TOO_SMALL = ["cuff"];
 const other = (rng, values, v) => pick(rng, values.filter((x) => x !== v));
 const needs = (name, a, b) => Object.keys(SWITCHES[name][a].requires || {}).includes(b);
 
@@ -19,7 +21,7 @@ const gen = {
       const name = pick(rng, CHARACTERS);
       const sw = SWITCHES[name];
       const shown = Object.fromEntries(Object.entries(sw).map(([k, s]) => [k, pick(rng, s.values)]));
-      const keys = Object.keys(sw);
+      const keys = Object.keys(sw).filter((k) => !TOO_SMALL.includes(k));
       let k1, k2;
       if (d === 1) [k1, k2] = sample(rng, keys.filter((k) => sw[k].bold), 2);
       else {

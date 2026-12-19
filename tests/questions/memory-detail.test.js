@@ -58,3 +58,10 @@ test("g1-memory-detail: options are the 2x2 set over two visible switches (D1 bo
   }
   assert.equal(seen.size, 3);
 });
+
+test("g1-memory-detail never asks about the boot cuff (too small to see in an option)", () => {
+  for (const d of [1, 2]) for (let s = 1; s <= 2000; s++) {
+    const q = gen.make(makeRng(s), d);
+    assert.ok(!q.meta.switches.includes("cuff"), `D${d} seed ${s}`);
+  }
+});

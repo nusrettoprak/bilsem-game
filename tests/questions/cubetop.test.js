@@ -70,3 +70,26 @@ test("g1-cubetop: cell count does not give the answer away; front view is a comm
     assert.ok(front >= 120, `D${d}: front view only in ${front}/300`);
   }
 });
+
+test("g1-cubetop: square counts form two pairs and no two options are turns/mirrors of each other", () => {
+  for (const d of [1, 2]) {
+    for (let s = 1; s <= 400; s++) {
+      const q = gen.make(makeRng(s), d);
+      const counts = q.optionKeys.map((k) => parse(k).length).sort((a, b) => a - b);
+      assert.ok(counts[0] === counts[1] && counts[2] === counts[3] && counts[1] !== counts[2], `D${d} seed ${s}: counts ${counts}`);
+      const classes = q.optionKeys.map((k) => [...images(parse(k))].sort()[0]);
+      assert.equal(new Set(classes).size, 4, `D${d} seed ${s}: two options are the same shape turned`);
+    }
+  }
+});
+
+test("g1-cubetop: the answer is never the single option most like all the others", () => {
+  const diff = (a, b) => { const A = new Set(a.split("|")), B = new Set(b.split("|")); return [...A].filter((x) => !B.has(x)).length + [...B].filter((x) => !A.has(x)).length; };
+  for (const d of [1, 2]) for (let s = 1; s <= 400; s++) {
+    const q = gen.make(makeRng(s), d);
+    const sums = q.optionKeys.map((a) => q.optionKeys.reduce((t, b) => t + diff(a, b), 0));
+    const min = Math.min(...sums);
+    const best = sums.map((v, i) => (v === min ? i : -1)).filter((i) => i >= 0);
+    assert.ok(!(best.length === 1 && best[0] === q.answer), `D${d} seed ${s}`);
+  }
+});
