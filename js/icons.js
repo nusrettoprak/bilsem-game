@@ -158,7 +158,10 @@ export const ICON_TR = {
 export const ASYMMETRIC_ICONS = ["fish", "bird", "ship", "hammer", "key", "flag", "cat", "dog", "turtle"];
 
 function toSilhouette(svg) {
-  return svg.replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${SILHOUETTE}"`);
+  // Çizgiler kalınlaşınca parçalar arasındaki ince boşluklar kapanır.
+  return svg
+    .replace(/(fill|stroke)="(?!none)[^"]*"/g, `$1="${SILHOUETTE}"`)
+    .replace(/stroke-width="(2\.5|3\.5)"/g, 'stroke-width="5"');
 }
 
 /** Nesne çizimi. color: ana gövde rengi (renk adı ya da #hex). */

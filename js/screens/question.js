@@ -24,6 +24,8 @@ export function render(root, params, ctx) {
   const session = createSession(questions);
   const marks = [];
   let timer = null;
+  let memoryTimer = null;
+  let inMemory = false;
 
   const el = document.createElement("section");
   el.className = "screen question-screen";
@@ -35,6 +37,7 @@ export function render(root, params, ctx) {
     </div>
     <p class="prompt"></p>
     <div class="stem"></div>
+    <div class="memory-bar" hidden><span></span></div>
     <div class="options"></div>
   `;
   root.appendChild(el);
@@ -43,12 +46,34 @@ export function render(root, params, ctx) {
   const $stem = el.querySelector(".stem");
   const $options = el.querySelector(".options");
   const $dots = [...el.querySelectorAll(".progress span")];
+  const $bar = el.querySelector(".memory-bar");
 
   function speakPrompt() {
     const q = session.current();
     if (!q) return;
     if (q.audio) audio.playFile(q.audio);
     else audio.speak(q.prompt);
+  }
+
+  function showMemory(q) {
+    inMemory = true;
+    $prompt.textContent = q.memory.prompt;
+    $stem.style.display = "";
+    $stem.innerHTML = renderVisual(q.memory.stimulus, "stem-text");
+    $options.innerHTML = "";
+    $bar.hidden = false;
+    const fill = $bar.firstElementChild;
+    fill.style.animation = "none";
+    void fill.offsetWidth; // animasyonu baştan başlat
+    fill.style.animation = `memory-countdown ${q.memory.ms}ms linear forwards`;
+    audio.speak(q.memory.prompt);
+    memoryTimer = setTimeout(() => {
+      memoryTimer = null;
+      inMemory = false;
+      $bar.hidden = true;
+      audio.stopSpeaking();
+      showQuestion(q);
+    }, q.memory.ms);
   }
 
   function show() {
@@ -58,8 +83,13 @@ export function render(root, params, ctx) {
       d.className = k < i ? marks[k] : k === i ? "cur" : "";
     });
     const showBig = !ctx.getState().settings.sound || !audio.hasTurkishVoice();
-    $prompt.textContent = q.prompt;
     $prompt.classList.toggle("big", showBig);
+    if (q.memory) showMemory(q);
+    else showQuestion(q);
+  }
+
+  function showQuestion(q) {
+    $prompt.textContent = q.prompt;
 
     const hasStem = !!q.stem;
     $stem.style.display = hasStem ? "" : "none";
@@ -103,10 +133,13 @@ export function render(root, params, ctx) {
     if (btn) onAnswer(Number(btn.dataset.i));
   });
   el.querySelector(".replay").addEventListener("click", () => {
+    if (inMemory) return;
     audio.playSfx("tap");
     speakPrompt();
   });
   el.querySelector(".home").addEventListener("click", () => {
+    if (memoryTimer) clearTimeout(memoryTimer);
+    memoryTimer = null;
     audio.playSfx("tap");
     ctx.navigate("island", { levelIndex });
   });
@@ -115,6 +148,7 @@ export function render(root, params, ctx) {
 
   return () => {
     if (timer) clearTimeout(timer);
+    if (memoryTimer) clearTimeout(memoryTimer);
     audio.stopSpeaking();
   };
 }

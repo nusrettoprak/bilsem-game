@@ -263,19 +263,25 @@ button {
   justify-content: center;
 }
 .stem > svg { max-width: 92%; max-height: 100%; width: auto; height: 100%; }
+/* Tek nesneli resimler (100x100 kutu) aşırı büyüyüp çizgileri kalınlaşmasın. */
+.stem > svg[viewBox="0 0 100 100"] { max-height: min(100%, 320px); }
 .stem .stem-text { font-size: 64px; font-weight: 900; }
 .options {
   flex: 0 0 auto;
   display: flex;
   gap: clamp(12px, 2vw, 28px);
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   width: 100%;
 }
+.memory-bar { width: min(60%, 520px); height: 12px; border: 3px solid var(--ink); border-radius: 8px; background: #fff; overflow: hidden; flex: 0 0 auto; }
+.memory-bar[hidden] { display: none; }
+.memory-bar span { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left center; }
+@keyframes memory-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .options.only { flex: 1 1 auto; align-items: center; }
 .option {
-  width: clamp(130px, 17vw, 200px);
-  height: clamp(130px, 17vw, 200px);
+  width: clamp(150px, 18vw, 220px);
+  height: clamp(150px, 18vw, 220px);
   background: #fff;
   border: 5px solid var(--ink);
   border-radius: var(--radius);
@@ -285,7 +291,7 @@ button {
   padding: 12px;
   transition: transform .1s;
 }
-.options.only .option { width: clamp(150px, 20vw, 230px); height: clamp(150px, 20vw, 230px); }
+.options.only .option { width: clamp(150px, 20vw, 240px); height: clamp(150px, 20vw, 240px); }
 .option > svg { width: 100%; height: 100%; }
 .option .opt-text { font-size: 64px; font-weight: 900; }
 .option:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
@@ -348,7 +354,8 @@ button {
 
 @media (orientation: portrait) {
   .island-board { grid-template-columns: repeat(2, 1fr); aspect-ratio: 1; border-radius: 50%; gap: 20px; padding: 12%; }
-  .option { width: clamp(120px, 20vw, 190px); height: clamp(120px, 20vw, 190px); }
+  .options { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; }
+  .option, .options.only .option { width: clamp(130px, 30vw, 230px); height: clamp(130px, 30vw, 230px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
