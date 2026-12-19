@@ -7,23 +7,9 @@ import { makeRng } from "../../js/engine/rng.js";
 
 test("g1-cipher follows the generator rules", () => checkGenerator(gen));
 
-test("g1-cipher D1: key of 4 shape→icon pairs, one shape asked, options are exactly the key icons", () => {
-  for (let s = 1; s <= 200; s++) {
-    const q = gen.make(makeRng(s), 1);
-    const { key, code } = q.meta;
-    assert.equal(key.length, 4);
-    assert.equal(new Set(key.map((p) => p.shape)).size, 4);
-    assert.equal(new Set(key.map((p) => p.icon)).size, 4);
-    assert.equal(code.length, 1);
-    assert.equal(q.prompt, "Bu şeklin şifresi hangisi?");
-    assert.deepEqual([...q.optionKeys].sort(), key.map((p) => p.icon).sort());
-    assert.equal(q.optionKeys[q.answer], key.find((p) => p.shape === code[0]).icon);
-  }
-});
-
-test("g1-cipher D2: a 3-shape code; options are rows of key icons, one decodes it, none stands out", () => {
+test("g1-cipher D1: a 3-shape code; options are rows of key icons, one decodes it, none stands out", () => {
   for (let s = 1; s <= 300; s++) {
-    const q = gen.make(makeRng(s), 2);
+    const q = gen.make(makeRng(s), 1);
     const { key, code } = q.meta;
     assert.equal(code.length, 3);
     assert.equal(q.prompt, "Bu şifre hangi resimlere karşılık gelir?");
@@ -36,4 +22,37 @@ test("g1-cipher D2: a 3-shape code; options are rows of key icons, one decodes i
     assert.equal(q.optionKeys[q.answer], decoded);
     assert.ok(answerBlendsIn(rows, q.answer), `seed ${s}: answer stands out`);
   }
+});
+
+import { MADE_ICONS } from "../../js/icons.js";
+
+test("g1-cipher D2: one key pair is hidden and must be worked out from a solved example", () => {
+  let usesMade = 0;
+  for (let s = 1; s <= 400; s++) {
+    const q = gen.make(makeRng(s), 2);
+    const { key, hidden, example, code } = q.meta;
+    const iconOf = (sh) => key.find((p) => p.shape === sh).icon;
+    assert.equal(q.prompt, "Örneğe bak. Bu şifre hangi resimlere karşılık gelir?");
+    assert.equal(q.optionShape, "wide");
+    assert.equal(key.length, 4);
+    assert.equal(new Set(key.map((p) => p.icon)).size, 4);
+    assert.ok(key.some((p) => p.shape === hidden));
+    assert.equal(example.length, 3);
+    assert.equal(code.length, 3);
+    assert.ok(example.includes(hidden) && code.includes(hidden), "hidden shape must be in the example and the code");
+    assert.notEqual(example.join("|"), code.join("|"));
+    // Görünen her resim (anahtar + örnek) dışında bir resim seçeneklerde yok.
+    const visible = new Set([...key.filter((p) => p.shape !== hidden).map((p) => p.icon), ...example.map(iconOf)]);
+    const rows = q.optionKeys.map((k) => k.split("|"));
+    for (const r of rows) for (const x of r) assert.ok(visible.has(x), `${x} is shown nowhere`);
+    const decoded = code.map(iconOf).join("|");
+    assert.equal(q.optionKeys[q.answer], decoded);
+    assert.equal(new Set(q.optionKeys).size, 4);
+    assert.ok(answerBlendsIn(rows, q.answer), `seed ${s}: answer stands out`);
+    // Çıkarım gerekli: bir yanlış seçenek doğru cevaptan yalnız gizli şeklin yerinde ayrılır.
+    const at = code.indexOf(hidden);
+    assert.ok(rows.some((r, i) => i !== q.answer && r[at] !== iconOf(hidden) && r.every((x, j) => j === at || x === rows[q.answer][j])));
+    if (key.some((p) => MADE_ICONS.includes(p.icon))) usesMade++;
+  }
+  assert.ok(usesMade > 40, `new icons used in only ${usesMade}/400`);
 });
