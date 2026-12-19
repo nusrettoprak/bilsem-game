@@ -27,7 +27,11 @@
 <body>
 <h1>Soru önizleme</h1>
 <p class="note">Her soru tipinden 3 örnek. Doğru cevap <b style="color:#2fa84f">yeşil</b> çerçeveli. Uygulamada seçeneklerin yeri karışık gelir.</p>
-<div id="out"></div>
+<div id="out"><p>Yükleniyor…</p></div>
+<script>
+  // Modül yüklenemezse boş sayfa yerine hatayı göster.
+  addEventListener("error", (e) => { document.getElementById("out").innerHTML = "<p class=err>Hata: " + (e.message || e.target?.src || "dosya yüklenemedi") + "</p>"; }, true);
+</script>
 <script type="module" src="./gallery.js"></script>
 </body>
 </html>
