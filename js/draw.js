@@ -245,3 +245,30 @@ export function gridMap(cols, rows, { ship, treasure, shipSvg }) {
   s += place(shipSvg, ship[0] * c + 4, ship[1] * c + 4, c - 8, c - 8);
   return wrap(s, cols * c, rows * c);
 }
+
+const DOWN = (x, y) =>
+  `<path d="M${x} ${y} L${x} ${y + 22}" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/>` +
+  `<path d="M${x - 9} ${y + 16} L${x} ${y + 28} L${x + 9} ${y + 16}Z" fill="#8b5a2b"/>`;
+
+/**
+ * Şifre: üstte anahtar (her sütunda şekil ↓ resim), altta çözülecek şekiller ve "?" kutuları.
+ * pairs = [[şekilSvg, resimSvg], ...]; code = [şekilSvg, ...].
+ */
+export function cipherStem(pairs, code) {
+  const cell = 80, colW = 110, keyH = cell + 40 + cell, gap = 34;
+  const keyW = pairs.length * colW;
+  let s = `<rect x="0" y="0" width="${keyW}" height="${keyH + 20}" rx="16" fill="#fff8e1" stroke="#c9a46a" stroke-width="3"/>`;
+  pairs.forEach(([a, b], i) => {
+    const x = i * colW + (colW - cell) / 2;
+    s += place(a, x, 8, cell, cell) + DOWN(i * colW + colW / 2, cell + 12) + place(b, x, cell + 48, cell, cell);
+  });
+  const y = keyH + 20 + gap;
+  // Şekiller yan yana, sonra "=" ve tek "?" kutusu.
+  const step = cell + 10, eqW = 44;
+  const rowW = code.length * step - 10 + eqW + cell;
+  const x0 = (keyW - rowW) / 2;
+  code.forEach((c, i) => (s += place(c, x0 + i * step, y, cell, cell)));
+  const xe = x0 + code.length * step - 10;
+  s += `<text x="${xe + eqW / 2}" y="${y + cell / 2 + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">=</text>` + QMARK(xe + eqW, y, cell);
+  return wrap(s, keyW, y + cell);
+}

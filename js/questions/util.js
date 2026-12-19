@@ -69,3 +69,16 @@ export function uniqueIndex(keys, key) {
   const hits = keys.map((k, i) => (k === key ? i : -1)).filter((i) => i >= 0);
   return hits.length === 1 ? hits[0] : -1;
 }
+
+// 3 nesnenin 6 sıralaması (konum dizinleri). Kimlik = gösterilen sıra.
+const PERMS = [[0, 1, 2], [1, 0, 2], [0, 2, 1], [2, 1, 0], [1, 2, 0], [2, 0, 1]];
+const sameAt = (p, q) => p.filter((x, i) => x === q[i]).length;
+const print = (set, i) => set.filter((_, j) => j !== i).map((q) => sameAt(set[i], q)).sort().join(",");
+// Doğru sıra (kimlik) + 3 başka sıralama; doğru cevap seçenekleri birbiriyle karşılaştırarak ayırt edilemesin
+// (aynı "parmak izi" başka bir seçenekte de olsun).
+export const ORDER_SETS = [];
+for (let a = 1; a < 6; a++) for (let b = a + 1; b < 6; b++) for (let c = b + 1; c < 6; c++) {
+  const set = [PERMS[0], PERMS[a], PERMS[b], PERMS[c]];
+  const mine = print(set, 0);
+  if (set.filter((_, i) => print(set, i) === mine).length >= 2) ORDER_SETS.push(set);
+}
