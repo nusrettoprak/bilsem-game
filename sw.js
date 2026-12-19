@@ -1,0 +1,54 @@
+// Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
+const CACHE_VERSION = "202612190724";
+const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
+const ASSETS = [
+  "./",
+  "./assets/img/icon-180.png",
+  "./assets/img/icon-192.png",
+  "./assets/img/icon-512.png",
+  "./assets/img/icon.svg",
+  "./css/main.css",
+  "./data/grade1/index.js",
+  "./data/grade1/levels/level1.js",
+  "./data/grade1/levels/level2.js",
+  "./index.html",
+  "./js/app.js",
+  "./js/art.js",
+  "./js/audio.js",
+  "./js/draw.js",
+  "./js/engine/rng.js",
+  "./js/engine/session.js",
+  "./js/engine/test-builder.js",
+  "./js/engine/validate.js",
+  "./js/screens/island.js",
+  "./js/screens/map.js",
+  "./js/screens/parent-menu.js",
+  "./js/screens/question.js",
+  "./js/screens/result.js",
+  "./js/screens/start.js",
+  "./js/state.js",
+  "./manifest.webmanifest"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("bilgi-korsani-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  event.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)),
+  );
+});

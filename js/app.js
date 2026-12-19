@@ -44,3 +44,9 @@ export function navigate(name, params = {}) {
 
 audio.setAudioSettings(state.settings);
 navigate("start");
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((e) => console.warn("SW kaydı başarısız", e));
+  });
+}
