@@ -170,3 +170,20 @@ test("pool: stale phase-1 stats do not break building", () => {
   const stats = { "g1-l1-pattern-1": { seen: 3, correct: 1 }, "g1-l1-gen-pattern": { seen: 5, correct: 5 } };
   assert.equal(buildTest({ id: "g1-l1", pool: [{ generator: A, difficulty: 1 }, { generator: B, difficulty: 1 }] }, stats, { rng: makeRng(1) }).length, 10);
 });
+
+test("pool: entries limited to some tests appear only in those tests", () => {
+  const level = {
+    pool: [
+      { generator: A, difficulty: 1, weight: 1 },
+      { generator: B, difficulty: 1, weight: 1, tests: [0, 1] },
+      { generator: B, difficulty: 2, weight: 1, tests: [2, 3] },
+    ],
+  };
+  for (let s = 1; s <= 20; s++) {
+    for (const t of [0, 1, 2, 3]) {
+      const keys = Object.keys(countKeys(buildTest(level, {}, { rng: makeRng(s), testIndex: t })));
+      assert.equal(keys.includes("g1-bbb@1"), t < 2, `test ${t}: ${keys}`);
+      assert.equal(keys.includes("g1-bbb@2"), t >= 2, `test ${t}: ${keys}`);
+    }
+  }
+});

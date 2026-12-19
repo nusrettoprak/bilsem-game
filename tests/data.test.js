@@ -34,22 +34,31 @@ test("every pool entry uses a registered generator at a supported difficulty", (
 test("every island builds 10 valid questions", () => {
   for (const l of levels) {
     for (let s = 1; s <= 30; s++) {
-      const qs = buildTest(l, {}, { rng: makeRng(s) });
+      const qs = buildTest(l, {}, { rng: makeRng(s), testIndex: s % 4 });
       assert.equal(qs.length, 10);
       for (const q of qs) assert.deepEqual(validateQuestion(q), [], `${l.id} seed ${s}: ${q.id}`);
     }
   }
 });
 
-test("islands 2-4 mix in 20-30% review of earlier types", () => {
+test("islands 2-4 mix in 20-30% review of earlier types in every test", () => {
   const at = (e) => `${e.generator.id}@${e.difficulty}`;
+  const inTest = (e, t) => !e.tests || e.tests.includes(t);
   for (const l of levels.slice(1)) {
-    const earlier = new Set(levels.slice(0, levels.indexOf(l)).flatMap((x) => x.pool.filter((e) => !e.review).map(at)));
-    const total = l.pool.reduce((s, e) => s + (e.weight ?? 1), 0);
-    const review = l.pool.filter((e) => earlier.has(at(e))).reduce((s, e) => s + (e.weight ?? 1), 0);
-    for (const e of l.pool) assert.equal(!!e.review, earlier.has(at(e)), `${l.id}: ${at(e)} review flag`);
-    const share = review / total;
-    assert.ok(share >= 0.2 && share <= 0.3, `${l.id}: ${share}`);
+    const before = levels.slice(0, levels.indexOf(l)).flatMap((x) => x.pool.filter((e) => !e.review));
+    const earlierIds = new Set(before.map((e) => e.generator.id));
+    const earlierAt = new Set(before.map(at));
+    for (const e of l.pool) {
+      if (e.review) assert.ok(earlierIds.has(e.generator.id), `${l.id}: ${at(e)} marked review but type is new`);
+      else assert.ok(!earlierAt.has(at(e)), `${l.id}: ${at(e)} repeats an earlier island but is not marked review`);
+    }
+    for (const t of [0, 1, 2, 3]) {
+      const pool = l.pool.filter((e) => inTest(e, t));
+      const total = pool.reduce((s, e) => s + (e.weight ?? 1), 0);
+      const review = pool.filter((e) => e.review).reduce((s, e) => s + (e.weight ?? 1), 0);
+      const share = review / total;
+      assert.ok(share >= 0.2 && share <= 0.3, `${l.id} test ${t}: ${share}`);
+    }
   }
 });
 

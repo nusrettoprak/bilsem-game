@@ -106,8 +106,10 @@ function fillTo(list, n) {
 }
 
 export function buildTest(level, questionStats = {}, { rng = Math.random, testIndex = 0 } = {}) {
-  if (Array.isArray(level.pool) && level.pool.length > 0) {
-    const entries = arrange(allocate(level.pool, questionStats, rng), rng);
+  // Havuz öğesi `tests` taşıyorsa yalnızca o testlerde kullanılır (ör. 3.-4. sandıkta zor sürüm).
+  const pool = Array.isArray(level.pool) ? level.pool.filter((e) => !e.tests || e.tests.includes(testIndex)) : [];
+  if (pool.length > 0) {
+    const entries = arrange(allocate(pool, questionStats, rng), rng);
     return entries.map((e) => shuffleQuestionOptions(instantiatePool(e, rng), rng));
   }
   const items = poolItems(level);
