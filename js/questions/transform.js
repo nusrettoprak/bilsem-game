@@ -4,7 +4,6 @@ import { int, pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
 
 // Simetrisi olmayan (aynası kendisinden farklı) parçalar.
 export const FIGURES = {
-  L4: [[0, 0], [0, 1], [0, 2], [1, 2]],
   L5: [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]],
   P5: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]],
   F5: [[1, 0], [2, 0], [0, 1], [1, 1], [1, 2]],
@@ -33,12 +32,15 @@ const gen = {
   difficulties: [1],
   make(rng, d) {
     requireDifficulty(gen, d);
-    const fig = FIGURES[pick(rng, Object.keys(FIGURES))];
+    const name = pick(rng, Object.keys(FIGURES));
+    const fig = FIGURES[name];
+    const other = FIGURES[pick(rng, Object.keys(FIGURES).filter((n) => n !== name))];
     const color = pick(rng, SAFE_COLORS);
     const stem = rot(fig, int(rng, 0, 3));
     const correct = cellsKey(rot(stem, int(rng, 1, 3)));
-    const mirrors = sample(rng, [0, 1, 2, 3], 3).map((t) => cellsKey(rot(mirror(stem), t)));
-    const keys = [correct, ...mirrors];
+    // İki ayna görüntüsü + başka bir parçanın döndürülmüşü: doğru cevap "farklı olan" olarak seçilemesin.
+    const mirrors = sample(rng, [0, 1, 2, 3], 2).map((t) => cellsKey(rot(mirror(stem), t)));
+    const keys = [correct, ...mirrors, cellsKey(rot(other, int(rng, 0, 3)))];
     return {
       id: gen.id,
       type: gen.type,

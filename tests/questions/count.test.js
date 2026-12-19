@@ -23,3 +23,16 @@ test("g1-count D1: ascending numbers, at most 10 items, target 2-7", () => {
 test("g1-count never asks to count diamonds (name not known to 1st graders)", () => {
   for (let s = 1; s <= 300; s++) assert.notEqual(gen.make(makeRng(s), 1).meta.target, "diamond", `seed ${s}`);
 });
+
+test("g1-count never shows squares and diamonds together (a turned square is still a square)", () => {
+  for (let s = 1; s <= 2000; s++) {
+    const items = new Set(gen.make(makeRng(s), 1).meta.items);
+    assert.ok(!(items.has("square") && items.has("diamond")), `seed ${s}`);
+  }
+});
+
+test("g1-count answer can sit in every number tile", () => {
+  const pos = new Set();
+  for (let s = 1; s <= 400; s++) pos.add(gen.make(makeRng(s), 1).answer);
+  assert.deepEqual([...pos].sort(), [0, 1, 2, 3]);
+});

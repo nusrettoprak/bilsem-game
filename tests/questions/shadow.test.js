@@ -18,3 +18,13 @@ test("g1-shadow: options are all-black silhouettes, subject is asymmetric", () =
     }
   }
 });
+
+test("g1-shadow: facing direction alone does not give the answer away", () => {
+  let giveaway = 0;
+  for (let s = 1; s <= 400; s++) {
+    const q = gen.make(makeRng(s), 1);
+    const flips = q.optionKeys.map((k) => k.endsWith("m1"));
+    if (flips.filter((f) => f === flips[q.answer]).length === 3) giveaway++; // mirrored option is the lone odd facing
+  }
+  assert.ok(giveaway < 400 * 0.5, `facing gives answer away in ${giveaway}/400`);
+});

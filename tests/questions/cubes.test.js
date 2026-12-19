@@ -18,3 +18,15 @@ test("g1-cubes D1: one row, supported, 2-5 cubes, none hidden", () => {
     }
   }
 });
+
+test("g1-cubes answer can sit in every number tile; tiles are 4 consecutive numbers >= 1", () => {
+  const pos = new Set();
+  for (let s = 1; s <= 400; s++) {
+    const q = gen.make(makeRng(s), 1);
+    pos.add(q.answer);
+    const nums = q.options.map((o) => Number(o.text));
+    assert.ok(nums[0] >= 1);
+    nums.forEach((n, i) => i && assert.equal(n, nums[i - 1] + 1));
+  }
+  assert.deepEqual([...pos].sort(), [0, 1, 2, 3]);
+});

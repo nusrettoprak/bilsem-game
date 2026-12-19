@@ -43,19 +43,19 @@ export function fillOptions(rng, correct, candidates, fallback) {
   return keys;
 }
 
-/** Doğru sayı + en yakın 3 farklı sayı (>= 1), küçükten büyüğe. */
-export function numberOptions(n) {
-  const out = [n];
-  for (let d = 1; out.length < 4; d++) {
-    if (n - d >= 1 && out.length < 4) out.push(n - d);
-    if (out.length < 4) out.push(n + d);
-  }
-  return out.sort((a, b) => a - b);
+/**
+ * Doğru sayıyı içeren art arda 4 sayı (>= 1), küçükten büyüğe.
+ * Başlangıç rastgele kaydırılır ki doğru cevap her kutuya düşebilsin.
+ */
+export function numberOptions(n, rng) {
+  const lo = Math.max(1, n - 3);
+  const start = lo + Math.floor(rng() * (n - lo + 1));
+  return [0, 1, 2, 3].map((i) => start + i);
 }
 
 /** Sayı cevaplı soru alanları. */
-export function numberAnswer(n) {
-  const nums = numberOptions(n);
+export function numberAnswer(n, rng) {
+  const nums = numberOptions(n, rng);
   return {
     options: nums.map((x) => ({ text: String(x) })),
     optionKeys: nums.map((x) => `n=${x}`),

@@ -13,7 +13,8 @@ const gen = {
     const subject = pick(rng, ASYMMETRIC_ICONS);
     const flip = rng() < 0.5;
     const others = sample(rng, ASYMMETRIC_ICONS.filter((n) => n !== subject), 2);
-    const opts = [[subject, flip], [subject, !flip], [others[0], flip], [others[1], flip]];
+    // Diğer nesnelerin yönü ayrı seçilir: yön tek başına cevabı ele vermesin.
+    const opts = [[subject, flip], [subject, !flip], [others[0], rng() < 0.5], [others[1], rng() < 0.5]];
     return {
       id: gen.id,
       type: gen.type,

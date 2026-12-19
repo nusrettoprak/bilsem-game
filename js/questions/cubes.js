@@ -18,7 +18,7 @@ const gen = {
       type: gen.type,
       prompt: "Bu yapıda kaç küp var?",
       stem: { svg: isoCubes(cubes, { color: pick(rng, SAFE_COLORS) }) },
-      ...numberAnswer(cubes.length),
+      ...numberAnswer(cubes.length, rng),
       difficulty: d,
       meta: { cubes },
     };

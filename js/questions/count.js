@@ -2,6 +2,10 @@
 import { grid, shape, SAFE_COLORS, SHAPE_TR } from "../draw.js";
 import { KINDS, int, pick, sample, requireDifficulty, numberAnswer, uniqueIndex } from "./util.js";
 
+// Karo kullanılmaz: adı 1. sınıfta bilinmeyebilir ve döndürülmüş kareye benzer
+// ("kaç kare var?" sorusunda karolar da kare sayılabilir).
+const COUNT_KINDS = KINDS.filter((k) => k !== "diamond");
+
 const gen = {
   id: "g1-count",
   type: "count",
@@ -10,9 +14,8 @@ const gen = {
     requireDifficulty(gen, d);
     const total = int(rng, 6, 10);
     const n = int(rng, 2, Math.min(7, total - 1));
-    // "karo" adı 1. sınıfta bilinmeyebilir: hedef olmaz, yalnızca karışık şekiller arasında görünür.
-    const target = pick(rng, KINDS.filter((k) => k !== "diamond"));
-    const kinds = [target, ...sample(rng, KINDS.filter((k) => k !== target), int(rng, 1, 2))];
+    const target = pick(rng, COUNT_KINDS);
+    const kinds = [target, ...sample(rng, COUNT_KINDS.filter((k) => k !== target), int(rng, 1, 2))];
     const others = kinds.slice(1);
     const cols = sample(rng, SAFE_COLORS, kinds.length);
     const colorOf = Object.fromEntries(kinds.map((k, i) => [k, cols[i]]));
@@ -23,7 +26,7 @@ const gen = {
       type: gen.type,
       prompt: `Kaç tane ${SHAPE_TR[target]} var?`,
       stem: { svg: grid(order.map((k) => shape(k, { color: colorOf[k] })), 5, { frame: false }) },
-      ...numberAnswer(n),
+      ...numberAnswer(n, rng),
       difficulty: d,
       meta: { items: order, target },
     };
