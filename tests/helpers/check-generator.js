@@ -16,7 +16,7 @@ function forbiddenColourOnly(a, b) {
 }
 
 export function checkGenerator(gen, { seeds = 200 } = {}) {
-  assert.match(gen.id, /^g1-[a-z]+$/);
+  assert.match(gen.id, /^g1-[a-z]+(-[a-z]+)?$/);
   assert.ok(Array.isArray(gen.difficulties) && gen.difficulties.length > 0);
   assert.equal(typeof gen.check, "function");
   for (const d of [1, 2, 3].filter((x) => !gen.difficulties.includes(x))) {

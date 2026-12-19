@@ -136,6 +136,18 @@ const DRAW = {
     `<rect x="18" y="46" width="64" height="44" fill="${WOOD}" ${O}/>` +
     `<path d="M10 50 L50 14 L90 50 L82 54 L50 26 L18 54Z" fill="${c}" ${O}/>` +
     `<path d="M38 90 L38 68 C38 58 62 58 62 68 L62 90Z" fill="${DARK}"/>`,
+  bone: (c = "#f4ecd8") =>
+    `<path d="M28 34 C20 22 6 30 12 40 C4 44 8 58 20 54 L72 70 C76 80 92 78 88 66 C98 62 94 48 82 50 C78 40 64 40 66 50 L32 38Z" fill="${c}" ${O}/>`,
+  bowl: (c = "#bfe6ff") =>
+    `<path d="M22 30 C8 44 8 74 26 86 L74 86 C92 74 92 44 78 30Z" fill="${c}" ${O}/>` +
+    `<path d="M15 52 C30 46 70 46 85 52" fill="none" stroke="#3a86ff" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M44 84 C40 72 46 64 42 56 M54 84 C58 74 52 68 56 60" fill="none" stroke="${LEAF}" stroke-width="4" stroke-linecap="round"/>` +
+    `<ellipse cx="50" cy="30" rx="30" ry="6" fill="#e8f6ff" ${THIN}/>`,
+  lock: (c = COLORS.yellow) =>
+    `<path d="M32 46 L32 32 C32 12 68 12 68 32 L68 46" fill="none" stroke="${OUTLINE}" stroke-width="13" stroke-linecap="round"/>` +
+    `<path d="M32 46 L32 32 C32 12 68 12 68 32 L68 46" fill="none" stroke="#b8b8c8" stroke-width="6" stroke-linecap="round"/>` +
+    `<rect x="18" y="44" width="64" height="46" rx="8" fill="${c}" ${O}/>` +
+    `<circle cx="50" cy="62" r="6" fill="${DARK}"/><path d="M47 64 L45 78 L55 78 L53 64Z" fill="${DARK}"/>`,
 };
 
 export const ICON_GROUPS = {
@@ -143,6 +155,7 @@ export const ICON_GROUPS = {
   animals: ["fish", "cat", "dog", "bird", "turtle", "crab"],
   pirate: ["anchor", "ship", "flag", "key", "crown", "shell"],
   things: ["hammer", "nail", "ball", "goal", "nest", "kennel"],
+  extra: ["bone", "bowl", "lock"],
 };
 
 export const ICON_NAMES = Object.values(ICON_GROUPS).flat();
@@ -152,6 +165,7 @@ export const ICON_TR = {
   fish: "balık", cat: "kedi", dog: "köpek", bird: "kuş", turtle: "kaplumbağa", crab: "yengeç",
   anchor: "çapa", ship: "gemi", flag: "bayrak", key: "anahtar", crown: "taç", shell: "deniz kabuğu",
   hammer: "çekiç", nail: "çivi", ball: "top", goal: "kale", nest: "yuva", kennel: "kulübe",
+  bone: "kemik", bowl: "akvaryum", lock: "kilit",
 };
 
 // Aynada (sağ-sol) görüntüsü belirgin şekilde farklı olanlar.

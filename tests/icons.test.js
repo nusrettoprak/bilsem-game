@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { icon, ICON_NAMES, ICON_GROUPS, ICON_TR, ASYMMETRIC_ICONS } from "../js/icons.js";
 
-test("24 icons, grouped, all named in Turkish", () => {
-  assert.equal(ICON_NAMES.length, 24);
+test("27 icons, grouped, all named in Turkish", () => {
+  assert.equal(ICON_NAMES.length, 27);
+  for (const n of ["bone", "bowl", "lock"]) assert.ok(ICON_GROUPS.extra.includes(n), n);
   assert.deepEqual([...ICON_NAMES].sort(), Object.values(ICON_GROUPS).flat().sort());
   for (const n of ICON_NAMES) assert.ok(ICON_TR[n], n);
   for (const n of ASYMMETRIC_ICONS) assert.ok(ICON_NAMES.includes(n), n);
