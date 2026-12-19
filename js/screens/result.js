@@ -2,9 +2,11 @@
 import { recordTestResult } from "../state.js";
 import { mountMascot } from "../mascot.js";
 import { createSequence, coinArcs, prefersReducedMotion } from "../effects.js";
+import { celebrate } from "./celebrate.js";
 
 const ART = (n) => `assets/art/${n}.webp`;
 const END_LOCK_MS = 400; // son duruma geçince düğmeler hemen dokunulmasın (çift dokunuş)
+const CELEBRATE_AFTER_MS = 700; // ada bittiyse ödülden sonra kutlamaya geçiş
 
 export function render(root, params, ctx) {
   const { levelIndex, testIndex, results } = params;
@@ -44,6 +46,8 @@ export function render(root, params, ctx) {
   let shown = goldBefore;
   let spoken = false;
   let lockTimer = null;
+  let celebrateTimer = null;
+  let stopCelebration = () => {};
 
   const sentence = r.passed
     ? r.levelCompleted
@@ -120,8 +124,20 @@ export function render(root, params, ctx) {
       shown = goldAfter;
       $goldN.textContent = goldAfter;
     }
-    speakOnce();
     showButtons();
+    if (r.levelCompleted) {
+      // Kutlama kendi cümlesini söyler; bitince harita açılır, gemi yeni adaya gider.
+      mascot.setPose("happy");
+      celebrateTimer = setTimeout(() => {
+        stopCelebration = celebrate(el, {
+          islandName: level.name,
+          audio,
+          onDone: () => ctx.navigate("map", { sailFrom: levelIndex }),
+        });
+      }, CELEBRATE_AFTER_MS);
+    } else {
+      speakOnce();
+    }
   }
 
   const steps = r.passed
@@ -138,7 +154,7 @@ export function render(root, params, ctx) {
           },
         },
         { at: 1400, run: launchCoins },
-        { at: 2700, run: speakOnce },
+        { at: 2700, run: () => { if (!r.levelCompleted) speakOnce(); } },
         { at: 3000, run: () => {} },
       ]
     : [{ at: 0, run: () => $chest.classList.add("wobble") }];
@@ -170,6 +186,8 @@ export function render(root, params, ctx) {
   return () => {
     seq.cancel();
     clearTimeout(lockTimer);
+    clearTimeout(celebrateTimer);
+    stopCelebration();
     el.removeEventListener("pointerdown", onTap, true);
     for (const a of el.getAnimations?.({ subtree: true }) || []) a.cancel();
     mascot.destroy();

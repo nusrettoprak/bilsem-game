@@ -401,3 +401,29 @@ button {
 @media (orientation: portrait) {
   .result-parrot { width: clamp(100px, 22vw, 170px); height: clamp(130px, 18vh, 220px); }
 }
+
+/* ---------- Ada kutlaması ---------- */
+.celebrate { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(12, 40, 60, 0); transition: background .4s; }
+.celebrate.on { background: rgba(12, 40, 60, .55); }
+.celebrate .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.celebrate .banner {
+  position: relative; text-align: center; padding: 70px 60px 28px; min-width: min(560px, 86vw);
+  background: var(--parchment); border: 6px solid var(--ink); border-radius: 28px; box-shadow: 0 10px 0 var(--ink);
+  transform: scale(.2); opacity: 0;
+}
+.celebrate.on .banner { animation: banner-in .6s cubic-bezier(.3,1.6,.5,1) forwards; }
+@keyframes banner-in { to { transform: scale(1); opacity: 1; } }
+.celebrate .banner-title { font-size: clamp(26px, 3.4vw, 38px); font-weight: 900; color: #8b5a2b; }
+.celebrate .banner-name { font-size: clamp(38px, 6vw, 68px); font-weight: 900; color: var(--gold); -webkit-text-stroke: 2px var(--ink); text-shadow: 0 4px 0 var(--ink); }
+.celebrate .gems { position: absolute; left: 0; right: 0; top: -44px; display: flex; justify-content: center; gap: 6px; }
+.celebrate .gem { width: 72px; height: auto; opacity: 0; transform: translateY(-50vh) rotate(-540deg) scale(.4); }
+.celebrate.on .gem { animation: gem-in .8s cubic-bezier(.2,1.3,.5,1) forwards; animation-delay: calc(.35s + var(--i) * .15s); }
+.celebrate .gem:nth-child(even) { margin-top: 18px; }
+@keyframes gem-in { to { opacity: 1; transform: none; } }
+.celebrate-parrot { position: absolute; right: 4vw; bottom: 6vh; width: clamp(180px, 26vw, 320px); height: clamp(170px, 30vh, 300px); transform: translate(60vw, -40vh); }
+.celebrate.on .celebrate-parrot { animation: parrot-swoop 1s .5s cubic-bezier(.2,.9,.3,1) forwards, mascot-bob 3s 1.5s ease-in-out infinite; }
+@keyframes parrot-swoop { to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .celebrate .banner, .celebrate .gem, .celebrate-parrot { opacity: 1; transform: none; }
+}
+.result:has(.celebrate) .result-parrot { visibility: hidden; }
