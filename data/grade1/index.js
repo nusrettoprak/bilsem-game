@@ -2,8 +2,9 @@
 // Yeni seviye eklemek için: levels/levelN.js dosyasını yazıp aşağıdaki listeye ekleyin.
 import level1 from "./levels/level1.js";
 import level2 from "./levels/level2.js";
+import level3 from "./levels/level3.js";
 
-export const levels = [level1, level2];
+export const levels = [level1, level2, level3];
 
 export const MAP_SLOTS = 8;
 

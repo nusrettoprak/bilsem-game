@@ -37,8 +37,24 @@ function allocate(pool, stats, rng) {
     return { e, n: Math.floor(quota), frac: quota - Math.floor(quota), seen: stats[statKeyOf(e)]?.seen || 0, r: rng() };
   });
   let left = TEST_LENGTH - rows.reduce((s, x) => s + x.n, 0);
-  const order = [...rows].sort((a, b) => b.frac - a.frac || a.seen - b.seen || a.r - b.r);
-  for (let i = 0; left > 0; i = (i + 1) % order.length, left--) order[i].n++;
+  // Artan yerler kesir paylarıyla orantılı rastgele dağıtılır (beklenen sayı = kota).
+  // Kesirler eşitse daha az görülen öğe önce gelir.
+  const open = rows.filter((x) => x.frac > 1e-9);
+  while (left > 0 && open.length > 0) {
+    const tie = open.every((x) => Math.abs(x.frac - open[0].frac) < 1e-9);
+    let i;
+    if (tie) {
+      i = open.reduce((best, x, k) => (x.seen < open[best].seen || (x.seen === open[best].seen && x.r < open[best].r) ? k : best), 0);
+    } else {
+      let t = rng() * open.reduce((s, x) => s + x.frac, 0);
+      i = open.findIndex((x) => (t -= x.frac) < 0);
+      if (i < 0) i = open.length - 1;
+    }
+    open[i].n++;
+    open.splice(i, 1);
+    left--;
+  }
+  for (let i = 0; left > 0; i = (i + 1) % rows.length, left--) rows[i].n++;
   // Art arda gelmeme kuralı uygulanabilsin: birden çok öğe varken biri en fazla yarıyı alır.
   if (rows.length > 1) {
     const cap = Math.ceil(TEST_LENGTH / 2);
