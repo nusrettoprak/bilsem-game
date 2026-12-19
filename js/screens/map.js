@@ -86,7 +86,7 @@ export function render(root, params, ctx) {
         <path d="${routePath(mapSlots)}" fill="none" stroke="#b23a3a" stroke-width="9" stroke-dasharray="4 22" stroke-linecap="round"/>
         ${islandsSvg}
         <g class="ship" style="transform: translate(${start.x}px, ${start.y}px)">
-          <g class="ship-inner">${shipSvg({ size: 170 })}</g>
+          <g class="ship-inner">${shipSvg({ size: 170 })}<image class="captain" href="assets/art/pirate-idle.webp" x="124" y="44" width="48" height="83"/></g>
         </g>
       </svg>
       <div class="hud">

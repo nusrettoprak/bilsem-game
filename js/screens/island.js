@@ -1,6 +1,7 @@
 // Ada ekranı: 4 hazine noktası (4 test).
 import { isLevelUnlocked, isTestUnlocked, TESTS_PER_LEVEL } from "../state.js";
 import { chestSvg, xMarkSvg, lockSvg } from "../art.js";
+import { mountMascot } from "../mascot.js";
 
 export function render(root, params, ctx) {
   const { levelIndex = 0 } = params;
@@ -34,11 +35,13 @@ export function render(root, params, ctx) {
       <span style="width:72px"></span>
     </div>
     <div class="island-board">${spots}</div>
-    <div style="height:20px"></div>`;
+    <div style="height:20px"></div>
+    <img class="island-pirate" src="assets/art/pirate-wave.webp" alt="" draggable="false">`;
   root.appendChild(el);
+  const mascot = mountMascot(el, { className: "island-parrot", speak: audio.speak });
 
   const allDone = passed.length >= TESTS_PER_LEVEL;
-  audio.speak(allDone ? `${level.name}. Bütün hazineleri buldun! İstersen tekrar oynayabilirsin.` : `${level.name}. Hangi hazineyi arayalım?`);
+  mascot.say(allDone ? `${level.name}. Bütün hazineleri buldun! İstersen tekrar oynayabilirsin.` : `${level.name}. Hangi hazineyi arayalım?`);
 
   el.querySelector(".island-board").addEventListener("click", (e) => {
     const b = e.target.closest(".spot");
@@ -48,7 +51,7 @@ export function render(root, params, ctx) {
     if (isTestUnlocked(ctx.getState(), level.id, t)) {
       ctx.navigate("question", { levelIndex, testIndex: t });
     } else {
-      audio.speak("Önce önceki hazineyi bulmalısın.");
+      mascot.say("Önce önceki hazineyi bulmalısın.");
     }
   });
   el.querySelector(".back").addEventListener("click", () => {
@@ -56,5 +59,8 @@ export function render(root, params, ctx) {
     ctx.navigate("map");
   });
 
-  return () => audio.stopSpeaking();
+  return () => {
+    mascot.destroy();
+    audio.stopSpeaking();
+  };
 }

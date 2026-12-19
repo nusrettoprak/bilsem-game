@@ -1,6 +1,7 @@
 // Soru ekranı: 10 soruluk testi oynatır.
 import { buildTest } from "../engine/test-builder.js";
 import { createSession } from "../engine/session.js";
+import { mountMascot } from "../mascot.js";
 
 const ADVANCE_MS = 1500;
 
@@ -47,12 +48,14 @@ export function render(root, params, ctx) {
   const $options = el.querySelector(".options");
   const $dots = [...el.querySelectorAll(".progress span")];
   const $bar = el.querySelector(".memory-bar");
+  // Papağan soruyu okur; doğru/yanlışta tepki verir.
+  const mascot = mountMascot(el, { className: "q-parrot", speak: audio.speak });
 
   function speakPrompt() {
     const q = session.current();
     if (!q) return;
     if (q.audio) audio.playFile(q.audio);
-    else audio.speak(q.prompt);
+    else mascot.say(q.prompt);
   }
 
   function showMemory(q) {
@@ -66,8 +69,10 @@ export function render(root, params, ctx) {
     fill.style.animation = "none";
     void fill.offsetWidth; // animasyonu baştan başlat
     fill.style.animation = `memory-countdown ${q.memory.ms}ms linear forwards`;
-    audio.speak(q.memory.prompt);
+    mascot.setPose("spyglass");
+    mascot.say(q.memory.prompt);
     memoryTimer = setTimeout(() => {
+      mascot.setPose("idle");
       memoryTimer = null;
       inMemory = false;
       $bar.hidden = true;
@@ -111,11 +116,13 @@ export function render(root, params, ctx) {
     if (r.correct) {
       buttons[i].classList.add("correct");
       audio.playSfx("correct");
+      mascot.react("happy");
       audio.speak("Harika!");
     } else {
       buttons[i].classList.add("wrong");
       buttons[r.correctIndex].classList.add("correct");
       audio.playSfx("wrong");
+      mascot.react("oops");
       audio.speak("Olsun, devam!");
     }
     timer = setTimeout(() => {
@@ -149,6 +156,7 @@ export function render(root, params, ctx) {
   return () => {
     if (timer) clearTimeout(timer);
     if (memoryTimer) clearTimeout(memoryTimer);
+    mascot.destroy();
     audio.stopSpeaking();
   };
 }
