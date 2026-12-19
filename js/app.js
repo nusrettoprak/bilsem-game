@@ -5,8 +5,10 @@ import { levels, mapSlots, slotNames } from "../data/grade1/index.js";
 import * as start from "./screens/start.js";
 import * as question from "./screens/question.js";
 import * as result from "./screens/result.js";
+import * as map from "./screens/map.js";
+import * as island from "./screens/island.js";
 
-const screens = { start, question, result };
+const screens = { start, map, island, question, result };
 const root = document.getElementById("app");
 let state = loadState();
 let cleanup = null;
