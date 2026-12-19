@@ -5,5 +5,10 @@ import count from "./count.js";
 import patch from "./patch.js";
 import shadow from "./shadow.js";
 import transform from "./transform.js";
+import matrix from "./matrix.js";
+import memory from "./memory.js";
+import cubes from "./cubes.js";
 
-export const GENERATORS = Object.fromEntries([sequence, odd, count, patch, shadow, transform].map((g) => [g.id, g]));
+export const GENERATORS = Object.fromEntries(
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes].map((g) => [g.id, g]),
+);
