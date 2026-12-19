@@ -20,5 +20,20 @@ export function validateQuestion(q) {
       errors.push(`${where}: answer aralık dışında`);
     }
   }
+  if (q.optionKeys !== undefined) {
+    if (!Array.isArray(q.optionKeys) || !Array.isArray(q.options) || q.optionKeys.length !== q.options.length) {
+      errors.push(`${where}: optionKeys seçeneklerle aynı uzunlukta olmalı`);
+    }
+    if (!Array.isArray(q.options) || q.options.length !== 4) errors.push(`${where}: üretilen soruda 4 seçenek olmalı`);
+  }
+  if (q.memory !== undefined) {
+    const m = q.memory;
+    if (!m || typeof m !== "object") errors.push(`${where}: memory nesne olmalı`);
+    else {
+      if (!isVisual(m.stimulus)) errors.push(`${where}: memory.stimulus svg/img/text içermeli`);
+      if (!Number.isInteger(m.ms) || m.ms < 1000 || m.ms > 10000) errors.push(`${where}: memory.ms 1000-10000 olmalı`);
+      if (typeof m.prompt !== "string" || !m.prompt.trim()) errors.push(`${where}: memory.prompt boş`);
+    }
+  }
   return errors;
 }

@@ -33,3 +33,37 @@ test("question without stem (options-only, e.g. odd-one-out) is valid", () => {
   delete q.stem;
   assert.deepEqual(validateQuestion(q), []);
 });
+
+const four = () => ({
+  id: "g", type: "t", prompt: "Hangisi?", stem: null,
+  options: [{ text: "1" }, { text: "2" }, { text: "3" }, { text: "4" }],
+  optionKeys: ["a", "b", "c", "d"],
+  answer: 0,
+});
+
+test("optionKeys requires exactly 4 options", () => {
+  const q = four();
+  q.options.push({ text: "5" });
+  q.optionKeys.push("e");
+  assert.ok(validateQuestion(q).length > 0);
+});
+
+test("optionKeys length must match options", () => {
+  assert.ok(validateQuestion({ ...four(), optionKeys: ["a", "b", "c"] }).length > 0);
+});
+
+test("memory with ms 0 is invalid", () => {
+  assert.ok(validateQuestion({ ...four(), memory: { stimulus: { svg: "<svg/>" }, ms: 0, prompt: "Bak." } }).length > 0);
+});
+
+test("memory without stimulus is invalid", () => {
+  assert.ok(validateQuestion({ ...four(), memory: { ms: 5000, prompt: "Bak." } }).length > 0);
+});
+
+test("memory without prompt is invalid", () => {
+  assert.ok(validateQuestion({ ...four(), memory: { stimulus: { svg: "<svg/>" }, ms: 5000, prompt: " " } }).length > 0);
+});
+
+test("well-formed memory question is valid", () => {
+  assert.deepEqual(validateQuestion({ ...four(), memory: { stimulus: { svg: "<svg/>" }, ms: 5000, prompt: "Bak." } }), []);
+});
