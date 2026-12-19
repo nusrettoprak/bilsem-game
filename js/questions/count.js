@@ -1,6 +1,6 @@
 // Sayma: karışık şekiller arasında bir türü say.
 import { grid, shape, SAFE_COLORS, SHAPE_TR } from "../draw.js";
-import { KINDS, int, sample, requireDifficulty, numberAnswer, uniqueIndex } from "./util.js";
+import { KINDS, int, pick, sample, requireDifficulty, numberAnswer, uniqueIndex } from "./util.js";
 
 const gen = {
   id: "g1-count",
@@ -10,8 +10,9 @@ const gen = {
     requireDifficulty(gen, d);
     const total = int(rng, 6, 10);
     const n = int(rng, 2, Math.min(7, total - 1));
-    const kinds = sample(rng, KINDS, int(rng, 2, 3));
-    const target = kinds[0];
+    // "karo" adı 1. sınıfta bilinmeyebilir: hedef olmaz, yalnızca karışık şekiller arasında görünür.
+    const target = pick(rng, KINDS.filter((k) => k !== "diamond"));
+    const kinds = [target, ...sample(rng, KINDS.filter((k) => k !== target), int(rng, 1, 2))];
     const others = kinds.slice(1);
     const cols = sample(rng, SAFE_COLORS, kinds.length);
     const colorOf = Object.fromEntries(kinds.map((k, i) => [k, cols[i]]));

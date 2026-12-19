@@ -19,3 +19,7 @@ test("g1-count D1: ascending numbers, at most 10 items, target 2-7", () => {
     assert.ok(n >= 2 && n <= 7);
   }
 });
+
+test("g1-count never asks to count diamonds (name not known to 1st graders)", () => {
+  for (let s = 1; s <= 300; s++) assert.notEqual(gen.make(makeRng(s), 1).meta.target, "diamond", `seed ${s}`);
+});

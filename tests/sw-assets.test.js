@@ -65,3 +65,7 @@ test("listAssets skips OS junk files (Thumbs.db, dotfiles)", async () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("dev tools (gallery) are never precached", () => {
+  for (const a of readAssets()) assert.ok(!a.startsWith("./tools/"), a);
+});
