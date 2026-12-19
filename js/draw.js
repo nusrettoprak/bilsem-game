@@ -1,17 +1,35 @@
 // Soru görselleri için SVG çizim yardımcıları. Hepsi saf; SVG metni döndürür.
 
 export const COLORS = {
-  red: "#e63946",
-  blue: "#1d70d6",
-  green: "#2a9d3f",
-  yellow: "#f4c20d",
-  orange: "#f2802e",
-  purple: "#8e44ad",
-  pink: "#ec5fa6",
-  brown: "#8b5a2b",
+  red: "#ff5a5f",
+  blue: "#3a86ff",
+  green: "#3ccf4e",
+  yellow: "#ffd23f",
+  orange: "#ff8c42",
+  purple: "#9b5de5",
+  pink: "#ff8fab",
+  brown: "#a0522d",
+  gray: "#b8b8c8",
 };
 
-const STROKE = 'stroke="#2b2b2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+export const OUTLINE = "#3a2a1c";
+export const SILHOUETTE = "#111";
+
+// Renk tek fark olduğunda birlikte kullanılabilecek, 6 yaşındaki çocuğun ayırt edebileceği renkler.
+export const SAFE_COLORS = ["red", "blue", "green", "yellow"];
+export const FORBIDDEN_COLOR_PAIRS = [["red", "pink"], ["yellow", "orange"], ["blue", "purple"]];
+
+export const COLOR_TR = {
+  red: "kırmızı", blue: "mavi", green: "yeşil", yellow: "sarı", orange: "turuncu",
+  purple: "mor", pink: "pembe", brown: "kahverengi", gray: "gri",
+};
+
+export const SHAPE_TR = {
+  square: "kare", circle: "daire", triangle: "üçgen", star: "yıldız", heart: "kalp", diamond: "karo",
+};
+
+const strokeAttr = (color = OUTLINE) => `stroke="${color}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
+let STROKE = strokeAttr();
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
 function starPoints(cx, cy, outer, inner, n = 5) {
@@ -34,7 +52,7 @@ const SHAPES = {
   diamond: (f) => `<polygon points="50,10 88,50 50,90 12,50" fill="${f}" ${STROKE}/>`,
   arrow: (f) => `<polygon points="12,40 56,40 56,20 90,50 56,80 56,60 12,60" fill="${f}" ${STROKE}/>`,
   flag: (f) =>
-    `<line x1="26" y1="12" x2="26" y2="90" ${STROKE} stroke-width="6"/><polygon points="28,14 82,28 28,44" fill="${f}" ${STROKE}/><circle cx="26" cy="90" r="5" fill="#2b2b2b"/>`,
+    `<line x1="26" y1="12" x2="26" y2="90" ${STROKE} stroke-width="6"/><polygon points="28,14 82,28 28,44" fill="${f}" ${STROKE}/><circle cx="26" cy="90" r="5" fill="${OUTLINE}"/>`,
   moon: (f) => `<path d="M62 14 A38 38 0 1 0 62 86 A28 28 0 1 1 62 14Z" fill="${f}" ${STROKE}/>`,
   cross: (f) =>
     `<polygon points="38,12 62,12 62,38 88,38 88,62 62,62 62,88 38,88 38,62 12,62 12,38 38,38" fill="${f}" ${STROKE}/>`,
@@ -43,19 +61,23 @@ const SHAPES = {
 export const SHAPE_KINDS = Object.keys(SHAPES);
 
 /** Tek şekil. kind: square|circle|triangle|star|heart|diamond|arrow|flag|moon|cross */
-export function shape(kind, { color = COLORS.red, size = 80, rotate = 0, flip = false } = {}) {
+export function shape(kind, { color = COLORS.red, size = 80, rotate = 0, flip = false, silhouette = false } = {}) {
   const draw = SHAPES[kind];
   if (!draw) throw new Error(`Bilinmeyen şekil: ${kind}`);
-  const fill = COLORS[color] || color;
+  const fill = silhouette ? SILHOUETTE : COLORS[color] || color;
   const t = [];
   if (rotate) t.push(`rotate(${rotate} 50 50)`);
   if (flip) t.push("translate(100 0) scale(-1 1)");
-  const body = t.length ? `<g transform="${t.join(" ")}">${draw(fill)}</g>` : draw(fill);
+  const prev = STROKE;
+  if (silhouette) STROKE = strokeAttr(SILHOUETTE);
+  const inner = draw(fill);
+  STROKE = prev;
+  const body = t.length ? `<g transform="${t.join(" ")}">${inner}</g>` : inner;
   return `<svg ${NS} viewBox="0 0 100 100" width="${size}" height="${size}">${body}</svg>`;
 }
 
 /** İç SVG'yi verilen kutuya yerleştirir (genişlik/yükseklik niteliklerini değiştirir). */
-function place(svg, x, y, w, h) {
+export function place(svg, x, y, w, h) {
   return svg.replace(/^<svg([^>]*)>/, (_, attrs) => {
     const clean = attrs.replace(/\s(width|height|x|y)="[^"]*"/g, "").replace(` ${NS}`, "");
     return `<svg x="${x}" y="${y}" width="${w}" height="${h}"${clean}>`;
@@ -114,4 +136,77 @@ export function tile(color, { size = 80 } = {}) {
 
 export function wrap(inner, w, h) {
   return `<svg ${NS} viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+}
+
+/** Polyomino: birim kareler. cells = [[x,y],...]; en küçük x,y 0'a çekilir. */
+export function polyomino(cells, { color = "blue", cell = 30 } = {}) {
+  const fill = COLORS[color] || color;
+  const minX = Math.min(...cells.map((c) => c[0]));
+  const minY = Math.min(...cells.map((c) => c[1]));
+  const w = Math.max(...cells.map((c) => c[0])) - minX + 1;
+  const h = Math.max(...cells.map((c) => c[1])) - minY + 1;
+  const pad = 4;
+  const rects = cells
+    .map(([x, y]) => `<rect x="${pad + (x - minX) * cell}" y="${pad + (y - minY) * cell}" width="${cell}" height="${cell}" fill="${fill}" ${STROKE}/>`)
+    .join("");
+  // Kare bir kutuya ortala ki döndürülmüş seçenekler aynı boyda görünsün.
+  const side = Math.max(w, h) * cell + pad * 2;
+  const ox = (side - (w * cell + pad * 2)) / 2;
+  const oy = (side - (h * cell + pad * 2)) / 2;
+  return wrap(`<g transform="translate(${ox} ${oy})">${rects}</g>`, side, side);
+}
+
+/** Renkli karo deseni. null hücreler soru işaretli boşluk olarak çizilir. */
+export function patternGrid(cells, { cell = 60 } = {}) {
+  const rows = cells.length;
+  const cols = cells[0].length;
+  let s = "";
+  const holes = [];
+  cells.forEach((r, y) => r.forEach((c, x) => {
+    if (c == null) { holes.push([x, y]); return; }
+    s += `<rect x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" fill="${COLORS[c] || c}" stroke="${OUTLINE}" stroke-width="2"/>`;
+  }));
+  if (holes.length) {
+    const x0 = Math.min(...holes.map((h) => h[0])), x1 = Math.max(...holes.map((h) => h[0])) + 1;
+    const y0 = Math.min(...holes.map((h) => h[1])), y1 = Math.max(...holes.map((h) => h[1])) + 1;
+    const w = (x1 - x0) * cell, h = (y1 - y0) * cell;
+    s += `<rect x="${x0 * cell + 3}" y="${y0 * cell + 3}" width="${w - 6}" height="${h - 6}" fill="#fff8e1" stroke="#8b5a2b" stroke-width="4" stroke-dasharray="10 7"/>`;
+    s += `<text x="${x0 * cell + w / 2}" y="${y0 * cell + h / 2 + Math.min(w, h) * 0.18}" text-anchor="middle" font-size="${Math.min(w, h) * 0.5}" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">?</text>`;
+  }
+  s += `<rect x="1" y="1" width="${cols * cell - 2}" height="${rows * cell - 2}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`;
+  return wrap(s, cols * cell, rows * cell);
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))));
+  const r = ch(n >> 16), g = ch((n >> 8) & 255), b = ch(n & 255);
+  return "#" + ((r << 16) | (g << 8) | b).toString(16).padStart(6, "0");
+}
+
+/** İzometrik küp yığını. Görünen yüzler: üst (+z), sağ (+x), sol-ön (+y). */
+export function isoCubes(cubes, { color = "blue", s = 40 } = {}) {
+  const base = COLORS[color] || color;
+  const top = shade(base, 0.45), right = shade(base, -0.3);
+  const k = 0.866 * s, hh = 0.5 * s;
+  const P = (x, y, z) => [(x - y) * k, (x + y) * hh - z * s];
+  const pts = (arr) => arr.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
+  const sorted = [...cubes].sort((a, b) => a.x + a.y + a.z - (b.x + b.y + b.z) || a.z - b.z);
+  const all = [];
+  let body = "";
+  for (const { x, y, z } of sorted) {
+    const v = {
+      t1: P(x, y, z + 1), t2: P(x + 1, y, z + 1), t3: P(x + 1, y + 1, z + 1), t4: P(x, y + 1, z + 1),
+      b2: P(x + 1, y, z), b3: P(x + 1, y + 1, z), b4: P(x, y + 1, z),
+    };
+    all.push(...Object.values(v));
+    const st = `stroke="${OUTLINE}" stroke-width="2.5" stroke-linejoin="round"`;
+    body += `<polygon points="${pts([v.t1, v.t2, v.t3, v.t4])}" fill="${top}" ${st}/>`;
+    body += `<polygon points="${pts([v.t2, v.t3, v.b3, v.b2])}" fill="${right}" ${st}/>`;
+    body += `<polygon points="${pts([v.t4, v.t3, v.b3, v.b4])}" fill="${base}" ${st}/>`;
+  }
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const m = 6, minX = Math.min(...xs) - m, minY = Math.min(...ys) - m;
+  const w = Math.max(...xs) - minX + m, h = Math.max(...ys) - minY + m;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX.toFixed(1)} ${minY.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}">${body}</svg>`;
 }

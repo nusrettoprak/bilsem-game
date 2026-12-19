@@ -3,3 +3,6 @@ sources/
 node_modules/
 .DS_Store
 Thumbs.db
+.superpowers/
+assets/art-raw/
+assets/kenney-raw/

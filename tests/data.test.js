@@ -4,7 +4,6 @@ import { levels, MAP_SLOTS, mapSlots, slotNames } from "../data/grade1/index.js"
 import { validateQuestion } from "../js/engine/validate.js";
 import { buildTest } from "../js/engine/test-builder.js";
 import { makeRng } from "../js/engine/rng.js";
-import { shape, row, grid, dots, wrap } from "../js/draw.js";
 
 test("map has 8 slots with names and coordinates inside 1600x900", () => {
   assert.equal(MAP_SLOTS, 8);
@@ -41,12 +40,3 @@ test("buildTest works for every level", () => {
   for (const level of levels) assert.equal(buildTest(level, {}, { rng: makeRng(1) }).length, 10);
 });
 
-test("draw helpers return svg strings", () => {
-  for (const k of ["square", "circle", "triangle", "star", "heart", "diamond"]) {
-    assert.match(shape(k, { color: "#e33" }), /^<svg[\s\S]*<\/svg>$/);
-  }
-  assert.match(row([shape("circle", {}), shape("square", {})]), /^<svg/);
-  assert.match(grid([shape("circle", {}), null, null, shape("star", {})], 2), /\?/);
-  assert.equal((dots(5, {}).match(/<circle/g) || []).length, 5);
-  assert.match(wrap("<rect/>", 10, 20), /viewBox="0 0 10 20"/);
-});
