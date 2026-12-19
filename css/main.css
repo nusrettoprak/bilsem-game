@@ -482,3 +482,15 @@ button {
   .chest-spot { width: clamp(130px, 30vw, 200px); }
 }
 @media (prefers-reduced-motion: reduce) { .chest-spot.next img, .chest-spot.next::before { animation: none; } }
+
+/* ---------- B2: kumsal arka planı, büyük papağan ---------- */
+.beach, .result { background: url("../assets/art/bg-beach.webp") center / cover no-repeat, #8fd3df; }
+.start-ship { width: clamp(200px, 26vw, 320px); height: auto; display: block; filter: drop-shadow(0 10px 8px rgba(0, 40, 60, .35)); }
+.q-parrot { width: clamp(80px, 9.5vw, 115px); height: clamp(140px, 24.5vh, 205px); }
+.island-parrot { width: clamp(135px, 17vw, 230px); height: clamp(200px, 40vh, 350px); }
+.result-parrot { width: clamp(150px, 21vw, 260px); height: clamp(200px, 34vh, 340px); }
+@media (orientation: portrait) {
+  .q-parrot { width: clamp(95px, 15vw, 150px); height: clamp(130px, 16vh, 200px); }
+  .island-parrot { height: clamp(170px, 24vh, 270px); }
+  .result-parrot { width: clamp(130px, 28vw, 220px); height: clamp(170px, 24vh, 290px); }
+}
