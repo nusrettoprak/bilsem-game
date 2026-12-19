@@ -229,3 +229,19 @@ export function analogyRow(a, b, c) {
   parts.push(QMARK(x, 0, cell)); x += cell;
   return wrap(parts.join(""), x, cell);
 }
+
+/** Adım sayma haritası: cols x rows deniz karesi, gemi ve kırmızı X (hazine). Konumlar [sütun, satır]. */
+export function gridMap(cols, rows, { ship, treasure, shipSvg }) {
+  const c = 70;
+  let s = "";
+  for (let r = 0; r < rows; r++) {
+    for (let k = 0; k < cols; k++) {
+      s += `<rect x="${k * c}" y="${r * c}" width="${c}" height="${c}" fill="${(r + k) % 2 ? "#cdeaff" : "#b6dfff"}" stroke="#7fb3d9" stroke-width="2"/>`;
+    }
+  }
+  const [tx, ty] = [treasure[0] * c, treasure[1] * c];
+  s += `<path d="M${tx + 16} ${ty + 16} L${tx + c - 16} ${ty + c - 16} M${tx + c - 16} ${ty + 16} L${tx + 16} ${ty + c - 16}" stroke="${OUTLINE}" stroke-width="14" stroke-linecap="round"/>`;
+  s += `<path d="M${tx + 16} ${ty + 16} L${tx + c - 16} ${ty + c - 16} M${tx + c - 16} ${ty + 16} L${tx + 16} ${ty + c - 16}" stroke="${COLORS.red}" stroke-width="8" stroke-linecap="round"/>`;
+  s += place(shipSvg, ship[0] * c + 4, ship[1] * c + 4, c - 8, c - 8);
+  return wrap(s, cols * c, rows * c);
+}
