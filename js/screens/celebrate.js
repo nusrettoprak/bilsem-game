@@ -1,7 +1,7 @@
 // Ada tamamlandı kutlaması (≤ 5 sn, dokununca atlanır): konfeti, mücevherli "Hazine Sandığı" afişi,
 // uçan papağan. Bitince onDone() çağrılır. Döndürülen işlev her şeyi durdurur (onDone çağırmadan).
 import { mountMascot } from "../mascot.js";
-import { createSequence, confetti, prefersReducedMotion } from "../effects.js";
+import { createSequence, confetti, prefersReducedMotion, createTapGate } from "../effects.js";
 
 const GEMS = 5;
 const TOTAL_MS = 5000;
@@ -46,19 +46,22 @@ export function celebrate(root, { islandName, audio, onDone }) {
     { end: () => { stopConfetti(); onDone(); } },
   );
 
+  // Parmak kalkınca (click) atla; ilk 600 ms önceki ekrandan kalan dokunuşlar yok sayılır.
+  // click bu katmanda tüketilir, alttaki haritaya geçmez.
+  const gate = createTapGate({ armMs: 600 });
   const onTap = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    seq.skip();
+    if (gate.allow()) seq.skip();
   };
-  el.addEventListener("pointerdown", onTap);
+  el.addEventListener("click", onTap);
   seq.start();
 
   return () => {
     seq.cancel();
     stopConfetti();
     mascot.destroy();
-    el.removeEventListener("pointerdown", onTap);
+    el.removeEventListener("click", onTap);
     el.remove();
   };
 }

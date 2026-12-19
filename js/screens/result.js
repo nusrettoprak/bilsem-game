@@ -5,8 +5,19 @@ import { createSequence, coinArcs, prefersReducedMotion } from "../effects.js";
 import { celebrate } from "./celebrate.js";
 
 const ART = (n) => `assets/art/${n}.webp`;
+
+/** Son durumda gösterilecek düğmeler. Ada bittiyse düğme yok: kutlama haritaya götürür. */
+export function endButtons({ passed, levelCompleted }) {
+  if (passed) return levelCompleted ? [] : ["island"];
+  return ["retry", "map"];
+}
+const BUTTON_HTML = {
+  island: `<button class="btn green" data-go="island" type="button">Devam et ➜</button>`,
+  retry: `<button class="btn green" data-go="retry" type="button">Tekrar dene 🔄</button>`,
+  map: `<button class="btn secondary" data-go="map" type="button">Haritaya dön 🗺️</button>`,
+};
 const END_LOCK_MS = 400; // son duruma geçince düğmeler hemen dokunulmasın (çift dokunuş)
-const CELEBRATE_AFTER_MS = 700; // ada bittiyse ödülden sonra kutlamaya geçiş
+const CELEBRATE_AFTER_MS = 400; // ada bittiyse ödülden sonra kutlamaya geçiş
 
 export function render(root, params, ctx) {
   const { levelIndex, testIndex, results } = params;
@@ -103,12 +114,9 @@ export function render(root, params, ctx) {
   }
 
   function showButtons() {
-    $buttons.innerHTML = r.passed
-      ? r.levelCompleted
-        ? `<button class="btn green" data-go="sail" type="button">Yeni adaya yelken aç! ⛵</button>`
-        : `<button class="btn green" data-go="island" type="button">Devam et ➜</button>`
-      : `<button class="btn green" data-go="retry" type="button">Tekrar dene 🔄</button>
-         <button class="btn secondary" data-go="map" type="button">Haritaya dön 🗺️</button>`;
+    const list = endButtons(r);
+    if (!list.length) return;
+    $buttons.innerHTML = list.map((b) => BUTTON_HTML[b]).join("");
     $buttons.hidden = false;
     $buttons.classList.add("locked");
     lockTimer = setTimeout(() => $buttons.classList.remove("locked"), END_LOCK_MS);
@@ -161,14 +169,15 @@ export function render(root, params, ctx) {
 
   const seq = createSequence(steps, { end: endState });
 
-  // Animasyon sürerken bir dokunuş sona atlar ve hiçbir düğmeye ulaşmaz.
+  // Animasyon sürerken bir dokunuş (parmak kalkınca, "click") sona atlar.
+  // Düğmeler ancak son durumda eklenir; bu dokunuşun click'i onlara ulaşmaz.
   const onTap = (e) => {
     if (seq.done) return;
     e.preventDefault();
     e.stopPropagation();
     seq.skip();
   };
-  el.addEventListener("pointerdown", onTap, true);
+  el.addEventListener("click", onTap, true);
 
   seq.start();
   if (prefersReducedMotion()) seq.skip();
@@ -177,8 +186,7 @@ export function render(root, params, ctx) {
     const go = e.target.closest("[data-go]")?.dataset.go;
     if (!go || $buttons.classList.contains("locked")) return;
     audio.playSfx("tap");
-    if (go === "sail") ctx.navigate("map", { sailFrom: levelIndex });
-    else if (go === "island") ctx.navigate("island", { levelIndex });
+    if (go === "island") ctx.navigate("island", { levelIndex });
     else if (go === "retry") ctx.navigate("question", { levelIndex, testIndex });
     else ctx.navigate("map");
   });
@@ -188,7 +196,7 @@ export function render(root, params, ctx) {
     clearTimeout(lockTimer);
     clearTimeout(celebrateTimer);
     stopCelebration();
-    el.removeEventListener("pointerdown", onTap, true);
+    el.removeEventListener("click", onTap, true);
     for (const a of el.getAnimations?.({ subtree: true }) || []) a.cancel();
     mascot.destroy();
     audio.stopSpeaking();

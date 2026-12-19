@@ -92,3 +92,9 @@ export function confetti(canvas, { pieces = 150, ms = 2500 } = {}) {
     g.clearRect(0, 0, w, h);
   };
 }
+
+/** Yeni açılan katmanda, önceki ekrandan kalan dokunuşları armMs boyunca yok sayar. */
+export function createTapGate({ armMs = 600, now = () => performance.now() } = {}) {
+  const t0 = now();
+  return { allow: () => now() - t0 >= armMs };
+}

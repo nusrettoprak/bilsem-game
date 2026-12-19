@@ -73,3 +73,14 @@ test("confetti returns a stop function; reduced motion is false without a window
   assert.equal(typeof confetti, "function");
   assert.equal(prefersReducedMotion(), false);
 });
+
+test("tap gate ignores taps until armed (no leftover tap ends a new overlay)", async () => {
+  const { createTapGate } = await import("../js/effects.js");
+  let t = 1000;
+  const gate = createTapGate({ armMs: 600, now: () => t });
+  assert.equal(gate.allow(), false);
+  t = 1599;
+  assert.equal(gate.allow(), false);
+  t = 1600;
+  assert.equal(gate.allow(), true);
+});
