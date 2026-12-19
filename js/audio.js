@@ -140,6 +140,10 @@ const SFX = {
   wrong: () => { tone(300, 0, 0.18, "sine", 0.12); tone(240, 0.15, 0.3, "sine", 0.12); },
   treasure: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.35, "triangle")),
   tap: () => tone(520, 0, 0.08, "square", 0.05),
+  // Altın sayaca düşerken kısa metalik şıngırtı.
+  clink: () => { tone(1568, 0, 0.09, "triangle", 0.1); tone(2093, 0.04, 0.12, "sine", 0.07); },
+  // Papağan/mücevher uçarken yumuşak hışırtı.
+  whoosh: () => { tone(220, 0, 0.25, "sawtooth", 0.03); tone(330, 0.08, 0.22, "sine", 0.05); },
 };
 
 export function playSfx(name) {
