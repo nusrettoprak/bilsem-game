@@ -14,3 +14,31 @@ test("g1-sequence D1 shows 4-5 items and one ?", () => {
     assert.equal((q.stem.svg.match(/>\?</g) || []).length, 1);
   }
 });
+
+test("g1-sequence offers D1 and D2", () => assert.deepEqual(gen.difficulties, [1, 2]));
+
+test("g1-sequence D2: repeat mode shows two full AAB/ABB cycles; growth mode steps by one", () => {
+  const modes = new Set();
+  for (let s = 1; s <= 300; s++) {
+    const q = gen.make(makeRng(s), 2);
+    const sh = q.meta.shown;
+    if (q.meta.grow) {
+      modes.add("grow");
+      const ns = sh.map((k) => +k.split("|")[1]);
+      const step = ns[1] - ns[0];
+      assert.ok(step === 1 || step === -1);
+      ns.forEach((n, i) => assert.equal(n, ns[0] + i * step));
+      const next = ns[ns.length - 1] + step;
+      assert.ok(next >= 1 && next <= 6);
+      assert.equal(+q.optionKeys[q.answer].split("|")[1], next);
+    } else {
+      modes.add("repeat");
+      assert.equal(sh.length, 6);
+      const cyc = sh.slice(0, 3);
+      assert.equal(new Set(cyc).size, 2, cyc.join());
+      sh.forEach((k, i) => assert.equal(k, cyc[i % 3]));
+      assert.equal(q.optionKeys[q.answer], cyc[0]);
+    }
+  }
+  assert.deepEqual([...modes].sort(), ["grow", "repeat"]);
+});
