@@ -406,3 +406,15 @@ export function halfGrid(cells, { w, h }) {
     `<rect x="${o}" y="${o}" width="${w * SC}" height="${h * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`,
   w * SC + 2 * o, h * SC + 2 * o);
 }
+
+/** Kuşbakışı: sabit cols×rows kareli zemin, cells = [[x,y],...] dolu kareler. */
+export function topGrid(cells, { cols = 3, rows = 3, color = "blue" } = {}) {
+  const o = 6, fill = COLORS[color] || color;
+  let s = "";
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const hit = cells.some(([cx, cy]) => cx === x && cy === y);
+    s += `<rect x="${o + x * SC}" y="${o + y * SC}" width="${SC}" height="${SC}" fill="${hit ? fill : "#fffdf5"}" stroke="${hit ? OUTLINE : "#d9c9a3"}" stroke-width="2"/>`;
+  }
+  s += `<rect x="${o}" y="${o}" width="${cols * SC}" height="${rows * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`;
+  return wrap(s, cols * SC + 2 * o, rows * SC + 2 * o);
+}
