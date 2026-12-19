@@ -21,7 +21,66 @@ function instantiate(item, rng) {
 function shuffleQuestionOptions(q, rng) {
   if (q.shuffleOptions === false) return q;
   const order = shuffle(q.options.map((_, i) => i), rng);
-  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+  const out = { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+  if (Array.isArray(q.optionKeys)) out.optionKeys = order.map((i) => q.optionKeys[i]);
+  return out;
+}
+
+// --- Havuz yolu: { generator, difficulty, weight } öğeleri ---
+const statKeyOf = (e) => `${e.generator.id}@${e.difficulty}`;
+
+// En büyük kalan yöntemiyle her öğeye düşen soru sayısı.
+function allocate(pool, stats, rng) {
+  const total = pool.reduce((s, e) => s + (e.weight ?? 1), 0);
+  const rows = pool.map((e) => {
+    const quota = ((e.weight ?? 1) * TEST_LENGTH) / total;
+    return { e, n: Math.floor(quota), frac: quota - Math.floor(quota), seen: stats[statKeyOf(e)]?.seen || 0, r: rng() };
+  });
+  let left = TEST_LENGTH - rows.reduce((s, x) => s + x.n, 0);
+  const order = [...rows].sort((a, b) => b.frac - a.frac || a.seen - b.seen || a.r - b.r);
+  for (let i = 0; left > 0; i = (i + 1) % order.length, left--) order[i].n++;
+  // Art arda gelmeme kuralı uygulanabilsin: birden çok öğe varken biri en fazla yarıyı alır.
+  if (rows.length > 1) {
+    const cap = Math.ceil(TEST_LENGTH / 2);
+    let excess = 0;
+    for (const x of rows) if (x.n > cap) { excess += x.n - cap; x.n = cap; }
+    const others = [...rows].sort((a, b) => a.seen - b.seen || a.r - b.r);
+    for (let i = 0; excess > 0; i = (i + 1) % others.length) {
+      if (others[i].n < cap) { others[i].n++; excess--; }
+    }
+  }
+  return rows.filter((x) => x.n > 0).map((x) => ({ e: x.e, key: statKeyOf(x.e), left: x.n }));
+}
+
+// Aynı anahtar art arda gelmeyecek şekilde sıralar.
+function arrange(rows, rng) {
+  const out = [];
+  let prev = null;
+  for (let slotsLeft = TEST_LENGTH; slotsLeft > 0; slotsLeft--) {
+    const live = rows.filter((x) => x.left > 0);
+    const cands = live.filter((x) => x.key !== prev);
+    let pick;
+    if (cands.length === 0) pick = live[0];
+    else {
+      const most = cands.reduce((a, b) => (b.left > a.left ? b : a));
+      if (most.left > slotsLeft - most.left) pick = most;
+      else {
+        let t = rng() * cands.reduce((s, x) => s + x.left, 0);
+        pick = cands.find((x) => (t -= x.left) < 0) || cands[cands.length - 1];
+      }
+    }
+    pick.left--;
+    prev = pick.key;
+    out.push(pick.e);
+  }
+  return out;
+}
+
+function instantiatePool(e, rng) {
+  const seed = Math.floor(rng() * 1e9);
+  const q = e.generator.make(makeRng(seed), e.difficulty);
+  const key = statKeyOf(e);
+  return { ...q, id: `${key}#${seed}`, statKey: key, difficulty: e.difficulty };
 }
 
 function fillTo(list, n) {
@@ -31,6 +90,10 @@ function fillTo(list, n) {
 }
 
 export function buildTest(level, questionStats = {}, { rng = Math.random, testIndex = 0 } = {}) {
+  if (Array.isArray(level.pool) && level.pool.length > 0) {
+    const entries = arrange(allocate(level.pool, questionStats, rng), rng);
+    return entries.map((e) => shuffleQuestionOptions(instantiatePool(e, rng), rng));
+  }
   const items = poolItems(level);
   if (items.length === 0) throw new Error("Seviyede soru yok");
 
