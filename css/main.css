@@ -323,7 +323,6 @@ button {
   padding: 10px 30px;
 }
 .result .earned { display: flex; align-items: center; gap: 10px; font-size: 40px; font-weight: 900; color: var(--gold); -webkit-text-stroke: 1.5px var(--ink); }
-.result .chest { animation: pop .6s cubic-bezier(.3,1.6,.5,1); }
 .result .buttons { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 @keyframes pop { from { transform: scale(.2); } to { transform: scale(1); } }
 
@@ -375,3 +374,30 @@ button {
 @keyframes mascot-nod { from { transform: rotate(-2deg) scaleY(1); } to { transform: rotate(2deg) scaleY(0.97); } }
 @keyframes mascot-hop { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-14%) scale(1.05); } }
 @keyframes mascot-tilt { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-8deg); } }
+
+/* ---------- Sonuç: sandık ve altınlar ---------- */
+.result .hud .gold img.coin-icon { width: 44px; height: 44px; }
+.gold.pulse { animation: gold-pulse .25s ease-out; }
+@keyframes gold-pulse { 50% { transform: scale(1.15); } }
+.result .stage { position: relative; display: grid; place-items: center; flex: none; }
+.result .chest-img { position: relative; display: block; height: clamp(160px, 30vh, 280px); width: auto; transform-origin: 50% 90%; }
+.result .chest-img.drop { animation: chest-drop .5s cubic-bezier(.3,1.5,.5,1) both; }
+.result .chest-img.drop.shake { animation: chest-shake .3s ease-in-out 2; }
+.result .chest-img.burst { animation: chest-burst .3s ease-out; }
+.result .chest-img.wobble { animation: chest-wobble .9s ease-in-out 2; }
+@keyframes chest-drop { from { transform: translateY(-60vh) scale(.8); } to { transform: none; } }
+@keyframes chest-shake { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes chest-burst { 40% { transform: scale(1.12); } }
+@keyframes chest-wobble { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.result .glow {
+  position: absolute; inset: -40%; border-radius: 50%; opacity: 0; transform: scale(.4);
+  background: radial-gradient(circle, rgba(255,230,120,.95) 0%, rgba(255,210,63,.55) 30%, rgba(255,210,63,0) 65%);
+}
+.result .glow.on { opacity: .8; transform: scale(1); transition: opacity .3s, transform .3s; animation: glow-breathe 2.4s ease-in-out infinite .3s; }
+@keyframes glow-breathe { 50% { opacity: .55; transform: scale(.92); } }
+.fly-coin { position: fixed; width: 56px; height: 56px; pointer-events: none; z-index: 5; will-change: transform; }
+.result-parrot { position: absolute; left: calc(16px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); width: clamp(110px, 16vw, 200px); height: clamp(150px, 26vh, 260px); }
+.result .buttons.locked { pointer-events: none; }
+@media (orientation: portrait) {
+  .result-parrot { width: clamp(100px, 22vw, 170px); height: clamp(130px, 18vh, 220px); }
+}

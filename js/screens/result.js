@@ -1,6 +1,10 @@
-// Sonuç ekranı: puanı kaydeder, hazine verir ya da tekrar denemeye çağırır.
+// Sonuç ekranı: puanı kaydeder; geçtiyse sandık açılır, altınlar sayaca uçar (≤ 3 sn, dokununca atlanır).
 import { recordTestResult } from "../state.js";
-import { chestSvg, coinSvg } from "../art.js";
+import { mountMascot } from "../mascot.js";
+import { createSequence, coinArcs, prefersReducedMotion } from "../effects.js";
+
+const ART = (n) => `assets/art/${n}.webp`;
+const END_LOCK_MS = 400; // son duruma geçince düğmeler hemen dokunulmasın (çift dokunuş)
 
 export function render(root, params, ctx) {
   const { levelIndex, testIndex, results } = params;
@@ -13,47 +17,149 @@ export function render(root, params, ctx) {
   const r = recordTestResult(ctx.getState(), { levelId: level.id, levelIndex, testIndex, results });
   ctx.setState(r.state);
   const total = results.length;
+  const goldAfter = r.state.gold;
+  const goldBefore = goldAfter - r.goldEarned;
 
   const el = document.createElement("section");
-  el.className = "screen result sea";
-
-  if (r.passed) {
-    el.innerHTML = `
-      <h2>Hazineyi buldun!</h2>
-      <div class="chest">${chestSvg({ open: true, size: 220 })}</div>
-      <div class="score">${total} sorudan ${r.correctCount} doğru!</div>
-      <div class="earned">+${r.goldEarned} ${coinSvg({ size: 48 })}</div>
-      <div class="buttons">
-        ${r.levelCompleted
-          ? `<button class="btn green" data-go="sail" type="button">Yeni adaya yelken aç! ⛵</button>`
-          : `<button class="btn green" data-go="island" type="button">Devam et ➜</button>`}
-      </div>`;
-  } else {
-    el.innerHTML = `
-      <h2>Az kaldı!</h2>
-      <div class="chest">${chestSvg({ open: false, size: 200 })}</div>
-      <div class="score">${total} sorudan ${r.correctCount} doğru</div>
-      <div class="buttons">
-        <button class="btn green" data-go="retry" type="button">Tekrar dene 🔄</button>
-        <button class="btn secondary" data-go="map" type="button">Haritaya dön 🗺️</button>
-      </div>`;
-  }
+  el.className = `screen result sea ${r.passed ? "passed" : "failed"}`;
+  el.innerHTML = `
+    <div class="hud"><span></span><div class="gold"><img class="coin-icon" src="${ART("coin")}" alt=""><span class="gold-n">${r.passed ? goldBefore : goldAfter}</span></div></div>
+    <h2>${r.passed ? "Hazineyi buldun!" : "Az kaldı!"}</h2>
+    <div class="stage">
+      <div class="glow"></div>
+      <img class="chest-img" src="${ART("chest-closed")}" alt="">
+      <div class="coins"></div>
+    </div>
+    <div class="score">${total} sorudan ${r.correctCount} doğru${r.passed ? "!" : ""}</div>
+    <div class="buttons" hidden></div>`;
   root.appendChild(el);
 
-  if (r.passed) {
-    audio.playSfx("treasure");
-    audio.speak(
-      r.levelCompleted
-        ? `${total} sorudan ${r.correctCount} doğru! Ada tamamlandı! Gemi yeni adaya yelken açıyor!`
-        : `${total} sorudan ${r.correctCount} doğru! Hazineyi buldun!`,
-    );
-  } else {
-    audio.speak(`${total} sorudan ${r.correctCount} doğru. Az kaldı! Bir daha deneyelim mi?`);
+  const mascot = mountMascot(el, { className: "result-parrot" });
+  const $chest = el.querySelector(".chest-img");
+  const $glow = el.querySelector(".glow");
+  const $coins = el.querySelector(".coins");
+  const $gold = el.querySelector(".gold");
+  const $goldN = el.querySelector(".gold-n");
+  const $buttons = el.querySelector(".buttons");
+  let shown = goldBefore;
+  let spoken = false;
+  let lockTimer = null;
+
+  const sentence = r.passed
+    ? r.levelCompleted
+      ? `${total} sorudan ${r.correctCount} doğru! Ada tamamlandı!`
+      : `${total} sorudan ${r.correctCount} doğru! Hazineyi buldun!`
+    : `${total} sorudan ${r.correctCount} doğru. Az kaldı! Bir daha deneyelim mi?`;
+
+  function speakOnce() {
+    if (spoken) return;
+    spoken = true;
+    // Sevinen ya da teselli eden pozda konuşur (bu pozlarda baş sallayarak).
+    mascot.setPose(r.passed ? "happy" : "oops");
+    mascot.say(sentence);
   }
 
-  el.querySelector(".buttons").addEventListener("click", (e) => {
+  function tickGold() {
+    shown = Math.min(goldAfter, shown + 1);
+    $goldN.textContent = shown;
+    $gold.classList.remove("pulse");
+    void $gold.offsetWidth; // animasyonu yeniden başlat
+    $gold.classList.add("pulse");
+    audio.playSfx("clink");
+  }
+
+  function launchCoins() {
+    // Konumlar bir kez okunur; sonrası yalnızca transform.
+    const c = $chest.getBoundingClientRect();
+    const g = $gold.getBoundingClientRect();
+    const sx = c.left + c.width / 2, sy = c.top + c.height * 0.4;
+    const tx = g.left + 30 - sx, ty = g.top + g.height / 2 - sy;
+    const rng = Math.random;
+    coinArcs(r.goldEarned, rng).forEach((a) => {
+      const coin = document.createElement("img");
+      coin.src = ART("coin");
+      coin.className = "fly-coin";
+      coin.style.left = `${sx - 28}px`;
+      coin.style.top = `${sy - 28}px`;
+      $coins.appendChild(coin);
+      const anim = coin.animate(
+        [
+          { transform: "translate(0,0) scale(.4) rotateY(0deg)", opacity: 0 },
+          { transform: `translate(${a.dx / 2}px,${-a.peak}px) scale(1) rotateY(${a.spin * 180}deg)`, opacity: 1, offset: 0.35 },
+          { transform: `translate(${a.dx}px,${-a.peak / 4}px) scale(1) rotateY(${a.spin * 360}deg)`, opacity: 1, offset: 0.55 },
+          { transform: `translate(${tx}px,${ty}px) scale(.6) rotateY(${a.spin * 540}deg)`, opacity: 1 },
+        ],
+        { duration: 1000, delay: a.delay, easing: "ease-in-out", fill: "forwards" },
+      );
+      anim.onfinish = () => {
+        coin.remove();
+        if (!seq.done) tickGold();
+      };
+    });
+  }
+
+  function showButtons() {
+    $buttons.innerHTML = r.passed
+      ? r.levelCompleted
+        ? `<button class="btn green" data-go="sail" type="button">Yeni adaya yelken aç! ⛵</button>`
+        : `<button class="btn green" data-go="island" type="button">Devam et ➜</button>`
+      : `<button class="btn green" data-go="retry" type="button">Tekrar dene 🔄</button>
+         <button class="btn secondary" data-go="map" type="button">Haritaya dön 🗺️</button>`;
+    $buttons.hidden = false;
+    $buttons.classList.add("locked");
+    lockTimer = setTimeout(() => $buttons.classList.remove("locked"), END_LOCK_MS);
+  }
+
+  // Son durum: sandık açık, sayaç tam, altınlar yerinde, düğmeler görünür.
+  function endState() {
+    $coins.replaceChildren();
+    if (r.passed) {
+      $chest.src = ART("chest-open");
+      $chest.className = "chest-img open";
+      $glow.classList.add("on");
+      shown = goldAfter;
+      $goldN.textContent = goldAfter;
+    }
+    speakOnce();
+    showButtons();
+  }
+
+  const steps = r.passed
+    ? [
+        { at: 0, run: () => { $chest.classList.add("drop"); audio.playSfx("whoosh"); } },
+        { at: 500, run: () => $chest.classList.add("shake") },
+        {
+          at: 1100,
+          run: () => {
+            $chest.src = ART("chest-open");
+            $chest.className = "chest-img open burst";
+            $glow.classList.add("on", "burst");
+            audio.playSfx("treasure");
+          },
+        },
+        { at: 1400, run: launchCoins },
+        { at: 2700, run: speakOnce },
+        { at: 3000, run: () => {} },
+      ]
+    : [{ at: 0, run: () => $chest.classList.add("wobble") }];
+
+  const seq = createSequence(steps, { end: endState });
+
+  // Animasyon sürerken bir dokunuş sona atlar ve hiçbir düğmeye ulaşmaz.
+  const onTap = (e) => {
+    if (seq.done) return;
+    e.preventDefault();
+    e.stopPropagation();
+    seq.skip();
+  };
+  el.addEventListener("pointerdown", onTap, true);
+
+  seq.start();
+  if (prefersReducedMotion()) seq.skip();
+
+  $buttons.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]")?.dataset.go;
-    if (!go) return;
+    if (!go || $buttons.classList.contains("locked")) return;
     audio.playSfx("tap");
     if (go === "sail") ctx.navigate("map", { sailFrom: levelIndex });
     else if (go === "island") ctx.navigate("island", { levelIndex });
@@ -61,5 +167,12 @@ export function render(root, params, ctx) {
     else ctx.navigate("map");
   });
 
-  return () => audio.stopSpeaking();
+  return () => {
+    seq.cancel();
+    clearTimeout(lockTimer);
+    el.removeEventListener("pointerdown", onTap, true);
+    for (const a of el.getAnimations?.({ subtree: true }) || []) a.cancel();
+    mascot.destroy();
+    audio.stopSpeaking();
+  };
 }
