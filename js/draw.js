@@ -231,7 +231,11 @@ export function analogyRow(a, b, c) {
 }
 
 /** Adım sayma haritası: cols x rows deniz karesi, gemi ve kırmızı X (hazine). Konumlar [sütun, satır]. */
-export function gridMap(cols, rows, { ship, treasure, shipSvg }) {
+const ROCK = (x, y, c) =>
+  `<g class="rock"><path d="M${x + 10} ${y + c - 12} L${x + 16} ${y + 26} L${x + 30} ${y + 12} L${x + 46} ${y + 16} L${x + c - 10} ${y + 34} L${x + c - 8} ${y + c - 12} Z" fill="#8d8a86" stroke="${OUTLINE}" stroke-width="3" stroke-linejoin="round"/>` +
+  `<path d="M${x + 22} ${y + 30} L${x + 32} ${y + 20} L${x + 42} ${y + 24}" fill="none" stroke="#c9c5bf" stroke-width="3" stroke-linecap="round"/></g>`;
+
+export function gridMap(cols, rows, { ship, treasure, shipSvg, rocks = [] }) {
   const c = 70;
   let s = "";
   for (let r = 0; r < rows; r++) {
@@ -242,6 +246,7 @@ export function gridMap(cols, rows, { ship, treasure, shipSvg }) {
   const [tx, ty] = [treasure[0] * c, treasure[1] * c];
   s += `<path d="M${tx + 16} ${ty + 16} L${tx + c - 16} ${ty + c - 16} M${tx + c - 16} ${ty + 16} L${tx + 16} ${ty + c - 16}" stroke="${OUTLINE}" stroke-width="14" stroke-linecap="round"/>`;
   s += `<path d="M${tx + 16} ${ty + 16} L${tx + c - 16} ${ty + c - 16} M${tx + c - 16} ${ty + 16} L${tx + 16} ${ty + c - 16}" stroke="${COLORS.red}" stroke-width="8" stroke-linecap="round"/>`;
+  for (const [rx, ry] of rocks) s += ROCK(rx * c, ry * c, c);
   s += place(shipSvg, ship[0] * c + 4, ship[1] * c + 4, c - 8, c - 8);
   return wrap(s, cols * c, rows * c);
 }
