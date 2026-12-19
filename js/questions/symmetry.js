@@ -19,6 +19,14 @@ function moveOne(rng, cells, w) {
   return cells.map((q, j) => (j === i ? pick(rng, free) : q));
 }
 
+// Seçenekler arası uzaklıklar (farklı hücre sayısı): doğru cevabın uzaklık izi başka bir seçenekte de
+// olmalı, yoksa "en yakın ikiliden biri" gibi karşılaştırmalarla bulunur.
+const dist = (a, b) => { const A = new Set(a.split("|")), B = new Set(b.split("|")); return [...A].filter((x) => !B.has(x)).length + [...B].filter((x) => !A.has(x)).length; };
+function blendsIn(keys) {
+  const prints = keys.map((a, i) => keys.filter((_, j) => j !== i).map((b) => dist(a, b)).sort((x, y) => x - y).join(","));
+  return prints.filter((p) => p === prints[0]).length >= 2;
+}
+
 const gen = {
   id: "g1-symmetry",
   type: "symmetry",
@@ -34,10 +42,12 @@ const gen = {
       const n = d === 1 ? int(rng, 3, 5) : int(rng, 5, 7);
       const left = sample(rng, all, n).map((p, i) => ({ ...p, c: i < d ? colours[i] : pick(rng, colours) }));
       const mirror = left.map(({ x, y, c }) => ({ x: w - 1 - x, y, c }));
-      const moved = moveOne(rng, mirror, w);
+      const upside = mirror.map((p) => ({ ...p, y: H - 1 - p.y }));
+      // Bir hücresi kaymış seçenek, doğru cevaptan ya da çeldiricilerden birinden türetilir.
+      const moved = moveOne(rng, pick(rng, [mirror, left, upside]), w);
       if (!moved) continue;
-      const keys = [keyOf(mirror), keyOf(left), keyOf(moved), keyOf(mirror.map((p) => ({ ...p, y: H - 1 - p.y })))];
-      if (new Set(keys).size < 4) continue;
+      const keys = [keyOf(mirror), keyOf(left), keyOf(moved), keyOf(upside)];
+      if (new Set(keys).size < 4 || !blendsIn(keys)) continue;
       return {
         id: gen.id, type: gen.type, difficulty: d, answer: 0,
         prompt: "Aynadaki yarısı hangisi?",

@@ -61,10 +61,10 @@ function latin(rng, d) {
   const full = [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => items[(c + r * step) % 3]));
   const gap = int(rng, 0, 8);
   const answer = full[gap];
-  const [ak, ac] = answer.split("|");
-  const outsider = rng() < 0.5
-    ? itemKey(ak, pick(rng, SAFE_COLORS.filter((c) => c !== ac)))
-    : itemKey(pick(rng, KINDS.filter((k) => !kinds.includes(k))), ac);
+  // Izgarada olmayan seçenek: bir öğenin şekli + başka bir öğenin rengi. Hem doğru cevaba hem diğerlerine
+  // benzeyebilir; "tek benzer çiftin yarısı" kestirmesi işe yaramaz.
+  const [x, y] = sample(rng, [0, 1, 2], 2);
+  const outsider = itemKey(kinds[x], colors[y]);
   const optionKeys = [answer, ...items.filter((k) => k !== answer), outsider];
   const cells = full.map((k, i) => (i === gap ? null : k));
   return {

@@ -4,7 +4,6 @@ import gen, { norm, rotations, parseCells } from "../../js/questions/partwhole.j
 import { checkGenerator } from "../helpers/check-generator.js";
 import { makeRng } from "../../js/engine/rng.js";
 
-const mirror = (cells) => norm(cells.map(([x, y]) => [-x, y]));
 const fits = (cells, hole, d) => (d === 1 ? [norm(cells)] : rotations(cells)).includes(norm(hole));
 const connected = (cells) => {
   const set = new Set(cells.map((c) => c.join(",")));
@@ -40,11 +39,19 @@ test("g1-partwhole: hole in a 4x4 square, D1 3 cells, D2 4-5 cells; exactly one 
       // Kestirme: doğru cevapla aynı sayıda kareden oluşan en az 2 seçenek.
       assert.ok(pieces.filter((p) => p.length === hole.length).length >= 2);
       if (d === 1) {
-        assert.notEqual(mirror(hole), norm(hole), "D1 holes must be chiral");
-        assert.ok(q.optionKeys.includes(mirror(hole)), "mirror distractor missing");
+        assert.equal(norm(pieces[q.answer]), norm(hole), "D1 answer is shown the way the hole lies");
       } else {
         assert.notEqual(norm(pieces[q.answer]), norm(hole), "D2 answer must be shown rotated");
       }
     }
+  }
+});
+
+test("g1-partwhole D1: no distractor fits the hole even after turning it (D2 on the same island allows turning)", () => {
+  for (let s = 1; s <= 300; s++) {
+    const q = gen.make(makeRng(s), 1);
+    q.optionKeys.forEach((k, i) => {
+      if (i !== q.answer) assert.ok(!rotations(parseCells(k)).includes(norm(q.meta.hole)), `seed ${s}: ${k} fits after a turn`);
+    });
   }
 });

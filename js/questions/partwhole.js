@@ -1,5 +1,6 @@
-// Parça–bütün: 4×4 karede eksik bir parça. D1: 3 kare, seçenekler döndürülmeden; doğru parça boşlukla
-// aynı yönde. D2: 4–5 kare, doğru parça 90°/180° döndürülmüş gösterilir; çeldiricilere hiçbir döndürme uymaz.
+// Parça–bütün: 4×4 karede eksik bir parça. D1: 3 kare, doğru parça boşlukla aynı yönde. D2: 4–5 kare,
+// doğru parça 90°/180° döndürülmüş gösterilir. İki düzeyde de çeldiricilere hiçbir döndürme uymaz
+// (aynı adanın zor sandıklarında döndürmek doğru yol; kolayda da döndüren çocuk yanılmasın).
 import { wholeWithHole, pieceInBox, SAFE_COLORS } from "../draw.js";
 import { pick, int, requireDifficulty } from "./util.js";
 
@@ -61,7 +62,8 @@ function isConnected(cells) {
   return seen.size === cells.length;
 }
 
-const fitsHole = (cells, hole, d) => (d === 1 ? [norm(cells)] : rotations(cells)).includes(norm(hole));
+// Bir parça, döndürülerek boşluğa oturuyorsa uyar.
+const fitsHole = (cells, hole) => rotations(cells).includes(norm(hole));
 
 const gen = {
   id: "g1-partwhole",
@@ -74,8 +76,7 @@ const gen = {
     let hole;
     for (;;) {
       hole = grow(rng, n, true);
-      const m = flip(hole);
-      if (d === 1 ? norm(m) !== norm(hole) : !rotations(m).includes(norm(hole))) break;
+      if (d === 1 || !rotations(flip(hole)).includes(norm(hole))) break;
     }
     const keys = [];
     const taken = new Set();
@@ -89,12 +90,15 @@ const gen = {
     };
     if (d === 1) {
       add(hole);
-      add(flip(hole));
-      for (let t = 0; keys.length < 3 && t < 200; t++) add(resize(rng, hole));
-      for (let t = 0; keys.length < 4; t++) {
+      // Aynı büyüklükte iki farklı parça (L ise iki düz, düz ise iki L), sonra bir büyük/küçük parça.
+      for (let t = 0; keys.length < 3; t++) {
         if (t > 2000) throw new Error("parça bulunamadı");
         const c = grow(rng, n, false);
-        if (!rotations(c).includes(norm(hole))) add(c);
+        if (!fitsHole(c, hole)) add(c);
+      }
+      for (let t = 0; keys.length < 4; t++) {
+        if (t > 2000) throw new Error("parça bulunamadı");
+        add(resize(rng, hole));
       }
     } else {
       // 90° ya da 180°; 180°'de kendine benzeyen parçalarda (S gibi) 90° seçilir.
@@ -104,7 +108,7 @@ const gen = {
       for (let t = 0; keys.length < 3; t++) {
         if (t > 2000) throw new Error("parça bulunamadı");
         const c = grow(rng, n, false);
-        if (!fitsHole(c, hole, 2)) add(rotN(c, int(rng, 0, 3)));
+        if (!fitsHole(c, hole)) add(rotN(c, int(rng, 0, 3)));
       }
       for (let t = 0; keys.length < 4 && t < 200; t++) {
         const c = resize(rng, hole);
@@ -113,7 +117,7 @@ const gen = {
       for (let t = 0; keys.length < 4; t++) {
         if (t > 2000) throw new Error("parça bulunamadı");
         const c = grow(rng, n, false);
-        if (!fitsHole(c, hole, 2)) add(rotN(c, int(rng, 0, 3)));
+        if (!fitsHole(c, hole)) add(rotN(c, int(rng, 0, 3)));
       }
     }
     return {
@@ -126,7 +130,7 @@ const gen = {
     };
   },
   check(q) {
-    const hits = q.optionKeys.map((k, i) => (fitsHole(parseCells(k), q.meta.hole, q.difficulty) ? i : -1)).filter((i) => i >= 0);
+    const hits = q.optionKeys.map((k, i) => (fitsHole(parseCells(k), q.meta.hole) ? i : -1)).filter((i) => i >= 0);
     return hits.length === 1 ? hits[0] : -1;
   },
 };

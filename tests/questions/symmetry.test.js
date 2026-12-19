@@ -33,3 +33,14 @@ test("g1-symmetry: D1 3x4 half, 1 colour, 3-5 cells; D2 4x4 half, 2 colours, 5-7
     assert.equal(sameCountOthers, 300);
   }
 });
+
+test("g1-symmetry: the answer cannot be picked by comparing how close the options are to each other", () => {
+  const diff = (a, b) => { const A = new Set(a.split("|")), B = new Set(b.split("|")); return [...A].filter((x) => !B.has(x)).length + [...B].filter((x) => !A.has(x)).length; };
+  for (const d of [1, 2]) {
+    for (let s = 1; s <= 300; s++) {
+      const q = gen.make(makeRng(s), d);
+      const prints = q.optionKeys.map((a, i) => q.optionKeys.filter((_, j) => j !== i).map((b) => diff(a, b)).sort((x, y) => x - y).join(","));
+      assert.ok(prints.filter((p) => p === prints[q.answer]).length >= 2, `d${d} seed ${s}: answer stands out`);
+    }
+  }
+});
