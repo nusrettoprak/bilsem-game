@@ -1,0 +1,99 @@
+// İlerleme kaydı: saf fonksiyonlar + localStorage okuma/yazma.
+
+export const STORAGE_KEY = "bilgi-korsani:v1";
+export const STATE_VERSION = 1;
+export const PASS_THRESHOLD = 8;
+export const TESTS_PER_LEVEL = 4;
+
+export function createInitialState() {
+  return {
+    version: STATE_VERSION,
+    grade: 1,
+    unlockedLevel: 0,
+    passedTests: {},
+    gold: 0,
+    questionStats: {},
+    settings: { sound: true, rate: 0.9 },
+  };
+}
+
+export function loadState(storage = globalThis.localStorage) {
+  if (!storage) return createInitialState();
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    const data = JSON.parse(raw);
+    if (!data || data.version !== STATE_VERSION) return createInitialState();
+    const base = createInitialState();
+    return {
+      ...base,
+      ...data,
+      passedTests: { ...(data.passedTests || {}) },
+      questionStats: { ...(data.questionStats || {}) },
+      settings: { ...base.settings, ...(data.settings || {}) },
+    };
+  } catch {
+    return createInitialState();
+  }
+}
+
+export function saveState(state, storage = globalThis.localStorage) {
+  if (!storage) return;
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Depolama doluysa ya da kapalıysa oyun devam etsin.
+  }
+}
+
+export function isLevelUnlocked(state, levelIndex) {
+  return Number.isInteger(levelIndex) && levelIndex >= 0 && levelIndex <= state.unlockedLevel;
+}
+
+function passedList(state, levelId) {
+  const list = state.passedTests?.[levelId];
+  return Array.isArray(list) ? list : [];
+}
+
+export function isTestUnlocked(state, levelId, testIndex) {
+  if (testIndex === 0) return true;
+  return passedList(state, levelId).includes(testIndex - 1);
+}
+
+export function isLevelComplete(state, levelId) {
+  const list = passedList(state, levelId);
+  for (let t = 0; t < TESTS_PER_LEVEL; t++) if (!list.includes(t)) return false;
+  return true;
+}
+
+export function recordTestResult(state, { levelId, levelIndex, testIndex, results }) {
+  const correctCount = results.filter((r) => r.correct).length;
+  const passed = correctCount >= PASS_THRESHOLD;
+  const goldEarned = passed ? correctCount : 0;
+
+  const questionStats = { ...state.questionStats };
+  for (const r of results) {
+    const prev = questionStats[r.statKey] || { seen: 0, correct: 0 };
+    questionStats[r.statKey] = { seen: prev.seen + 1, correct: prev.correct + (r.correct ? 1 : 0) };
+  }
+
+  const wasComplete = isLevelComplete(state, levelId);
+  const prevList = passedList(state, levelId);
+  const list = passed && !prevList.includes(testIndex) ? [...prevList, testIndex].sort((a, b) => a - b) : prevList;
+  const passedTests = { ...state.passedTests, [levelId]: list };
+
+  const next = { ...state, questionStats, passedTests, gold: state.gold + goldEarned };
+  const nowComplete = isLevelComplete(next, levelId);
+  const levelCompleted = nowComplete && !wasComplete;
+  if (nowComplete) next.unlockedLevel = Math.max(state.unlockedLevel, levelIndex + 1);
+
+  return { state: next, passed, correctCount, goldEarned, levelCompleted };
+}
+
+export function resetProgress(state) {
+  return { ...createInitialState(), settings: { ...state.settings } };
+}
+
+export function unlockAll(state, levelCount) {
+  return { ...state, unlockedLevel: Math.max(state.unlockedLevel, levelCount - 1) };
+}
