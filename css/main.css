@@ -442,3 +442,14 @@ button {
   .island-pirate { height: clamp(150px, 20vh, 240px); }
   .island-parrot { height: clamp(130px, 18vh, 200px); }
 }
+
+/* ---------- B2: boyalı harita ---------- */
+.map .label { font-size: 26px; stroke-width: 0; }
+.map .island.soon .island-img { filter: grayscale(1) blur(3px) brightness(1.15); opacity: .5; }
+.map .island.soon .label.soon { font-size: 34px; stroke: var(--parchment); stroke-width: 8px; }
+.map .island.open .island-img { transition: transform .2s; transform-box: fill-box; transform-origin: 50% 80%; }
+.map .island.open:active .island-img { transform: scale(.96); }
+.map .ship-inner { animation: ship-rock 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 75%; }
+@keyframes ship-rock { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+@media (prefers-reduced-motion: reduce) { .map .ship-inner { animation: none; } }
+.map-screen { background: linear-gradient(rgba(10, 60, 90, .35), rgba(10, 60, 90, .35)), url("../assets/art/map-sea.webp") center / cover; }

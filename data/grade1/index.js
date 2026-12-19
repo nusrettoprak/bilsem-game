@@ -11,14 +11,14 @@ export const MAP_SLOTS = 8;
 
 // 1600x900 harita üzerinde adaların yerleri (kıvrımlı rota).
 export const mapSlots = [
-  { x: 190, y: 700 },
-  { x: 450, y: 540 },
-  { x: 330, y: 270 },
-  { x: 660, y: 170 },
-  { x: 880, y: 420 },
-  { x: 1110, y: 660 },
-  { x: 1310, y: 410 },
-  { x: 1440, y: 170 },
+  { x: 175, y: 650 },
+  { x: 353, y: 240 },
+  { x: 531, y: 650 },
+  { x: 709, y: 240 },
+  { x: 887, y: 650 },
+  { x: 1065, y: 240 },
+  { x: 1243, y: 650 },
+  { x: 1421, y: 240 },
 ];
 
 export const slotNames = [
