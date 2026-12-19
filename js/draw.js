@@ -393,8 +393,19 @@ const halfCells = (cells, w, h, ox, oy) => {
   return s;
 };
 /** Sol yarı + ayna çizgisi + boş sağ yarı. left = [{x,y,c}], w×h yarım ızgara. */
-export function mirrorGrid(left, { w, h }) {
+export function mirrorGrid(left, { w, h, axis = "v" }) {
   const o = 6, mx = o + w * SC;
+  if (axis === "h") {
+    const my = o + h * SC;
+    const below = halfCells([], w, h, o, my) +
+      `<text x="${o + (w * SC) / 2}" y="${my + (h * SC) / 2 + 22}" text-anchor="middle" font-size="64" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">?</text>`;
+    return wrap(
+      halfCells(left, w, h, o, o) + below +
+        `<rect x="${o}" y="${o}" width="${w * SC}" height="${2 * h * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>` +
+        `<path d="M${o - 4} ${my} H${o + w * SC + 4}" stroke="${FOLD_LINE}" stroke-width="5" stroke-dasharray="10 7"/>`,
+      w * SC + 2 * o, 2 * h * SC + 2 * o,
+    );
+  }
   const right = halfCells([], w, h, mx, o) +
     `<text x="${mx + (w * SC) / 2}" y="${o + (h * SC) / 2 + 22}" text-anchor="middle" font-size="64" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">?</text>`;
   return wrap(
