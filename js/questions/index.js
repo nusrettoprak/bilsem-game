@@ -13,7 +13,12 @@ import analogyObj from "./analogy-obj.js";
 import samerule from "./samerule.js";
 import steps from "./steps.js";
 import position from "./position.js";
+import cipher from "./cipher.js";
+import fold from "./fold.js";
+import partwhole from "./partwhole.js";
+import symmetry from "./symmetry.js";
+import memoryPos from "./memory-pos.js";
 
 export const GENERATORS = Object.fromEntries(
-  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position].map((g) => [g.id, g]),
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos].map((g) => [g.id, g]),
 );

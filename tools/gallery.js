@@ -1,5 +1,6 @@
 // Geliştirme aracı: her üreteç × zorluk × tohum 1..3 için soruları gösterir. Önbelleğe alınmaz.
 import { GENERATORS } from "../js/questions/index.js";
+import { icon, ICON_TR, MADE_ICONS } from "../js/icons.js";
 import { levels } from "../data/grade1/index.js";
 import { makeRng } from "../js/engine/rng.js";
 
@@ -9,6 +10,8 @@ const NAMES = {
   "g1-matrix": "Matris", "g1-memory": "Görsel hafıza", "g1-cubes": "Küpler",
   "g1-analogy": "Şekil benzeşimi", "g1-analogy-obj": "Nesne ilişkisi", "g1-samerule": "Aynı kural",
   "g1-steps": "Adım sayma", "g1-position": "Konum",
+  "g1-cipher": "Şifre", "g1-fold": "Kâğıt katlama", "g1-partwhole": "Parça–bütün",
+  "g1-symmetry": "Simetri", "g1-memory-pos": "Konum hafızası",
 };
 const DIFF = { 1: "kolay", 2: "orta", 3: "zor" };
 
@@ -38,4 +41,6 @@ for (const gen of Object.values(GENERATORS)) {
     html += "</div>";
   }
 }
+html += `<h2>"Neyden yapılır" çizimleri <span class="meta">(12 yeni nesne)</span></h2><div class="cards">` +
+  MADE_ICONS.map((n) => `<div class="card"><div class="opt">${icon(n)}</div><div class="meta">${ICON_TR[n]}</div></div>`).join("") + "</div>";
 out.innerHTML = html;

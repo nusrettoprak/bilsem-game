@@ -13,8 +13,8 @@ test("map has 8 slots with names and coordinates inside 1600x900", () => {
   for (const p of mapSlots) assert.ok(p.x > 0 && p.x < 1600 && p.y > 0 && p.y < 900);
 });
 
-test("ships islands 1-4 with ids and names", () => {
-  assert.equal(levels.length, 4);
+test("ships islands 1-5 with ids and names", () => {
+  assert.equal(levels.length, 5);
   levels.forEach((l, i) => {
     assert.equal(l.id, `g1-l${i + 1}`);
     assert.equal(l.name, slotNames[i]);
@@ -41,7 +41,7 @@ test("every island builds 10 valid questions", () => {
   }
 });
 
-test("islands 2-4 mix in 20-30% review of earlier types in every test", () => {
+test("islands 2+ mix in 20-30% review of earlier types in every test", () => {
   const at = (e) => `${e.generator.id}@${e.difficulty}`;
   const inTest = (e, t) => !e.tests || e.tests.includes(t);
   for (const l of levels.slice(1)) {
@@ -67,7 +67,7 @@ test("every registered generator appears in some island", () => {
   for (const id of Object.keys(GENERATORS)) assert.ok(used.has(id), id);
 });
 
-test("islands 2-4 actually deliver 20-30% review questions on average", () => {
+test("islands 2+ actually deliver 20-30% review questions on average", () => {
   for (const l of levels.slice(1)) {
     const reviewIds = new Set(l.pool.filter((e) => e.review).map((e) => `${e.generator.id}@${e.difficulty}`));
     let n = 0;
@@ -92,5 +92,25 @@ test("a save that finished island 3 sees island 4 open; unlock-all opens all 4",
   for (let l = 0; l < 3; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
   assert.equal(isLevelUnlocked(st, 3), true);
   assert.equal(isLevelUnlocked(st, 4), false);
-  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 3);
+});
+
+test("island 5 (Fener Burnu) brings the new types, all registered", () => {
+  const l5 = levels[4];
+  assert.equal(l5.id, "g1-l5");
+  const fresh = (t) => l5.pool.filter((e) => !e.review && (!e.tests || e.tests.includes(t))).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
+  assert.deepEqual(fresh(0), ["g1-analogy-obj@2", "g1-cipher@1", "g1-fold@1", "g1-matrix@2", "g1-partwhole@1", "g1-symmetry@1"]);
+  assert.deepEqual(fresh(2), ["g1-cipher@2", "g1-fold@2", "g1-matrix@2", "g1-memory-pos@1", "g1-partwhole@2", "g1-symmetry@2"]);
+  for (const id of ["g1-cipher", "g1-fold", "g1-partwhole", "g1-symmetry", "g1-memory-pos"]) assert.ok(GENERATORS[id], id);
+});
+
+test("a save that finished island 4 sees island 5 open; unlock-all opens all 5", async () => {
+  const { createInitialState, recordTestResult, isLevelUnlocked, unlockAll } = await import("../js/state.js");
+  let st = createInitialState();
+  const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
+  for (let l = 0; l < 4; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
+  assert.equal(isLevelUnlocked(st, 4), true);
+  assert.equal(isLevelUnlocked(st, 5), false);
+  // Ada 4 bitmiş eski bir kayıt (unlockedLevel: 4) da 5. adayı açık görür.
+  assert.equal(isLevelUnlocked({ ...createInitialState(), unlockedLevel: 4 }, 4), true);
+  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 4);
 });
