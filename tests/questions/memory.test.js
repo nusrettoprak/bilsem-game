@@ -50,3 +50,9 @@ test("g1-memory D3 shows a row of 3 and asks which row was seen; exactly one opt
   }
   assert.deepEqual([...kinds].sort(), ["reordered", "replaced"]);
 });
+
+test("g1-memory D3 asks for wide option tiles (rows of 3); D1/D2 keep square tiles", () => {
+  assert.equal(gen.make(makeRng(3), 3).optionShape, "wide");
+  assert.equal(gen.make(makeRng(3), 2).optionShape, undefined);
+  assert.equal(gen.make(makeRng(3), 1).optionShape, undefined);
+});

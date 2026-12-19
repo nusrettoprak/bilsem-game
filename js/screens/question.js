@@ -100,6 +100,7 @@ export function render(root, params, ctx) {
     $stem.style.display = hasStem ? "" : "none";
     $stem.innerHTML = hasStem ? renderVisual(q.stem, "stem-text") : "";
     $options.classList.toggle("only", !hasStem);
+    $options.classList.toggle("wide", q.optionShape === "wide");
     $options.classList.remove("locked");
     $options.innerHTML = q.options
       .map((o, k) => `<button class="option" type="button" data-i="${k}">${renderVisual(o, "opt-text")}</button>`)

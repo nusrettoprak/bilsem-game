@@ -495,3 +495,10 @@ button {
   .result-parrot { width: clamp(130px, 28vw, 220px); height: clamp(170px, 24vh, 290px); }
 }
 .map .ship { pointer-events: none; }
+
+/* Geniş seçenekler (ör. hafızada 3 nesnelik sıralar): 2x2 dizilir. */
+.options.wide { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; align-content: center; }
+.options.wide .option, .options.only.wide .option { width: clamp(260px, 34vw, 430px); height: clamp(105px, 14vw, 160px); }
+@media (orientation: portrait) {
+  .options.wide .option, .options.only.wide .option { width: clamp(240px, 42vw, 400px); height: clamp(100px, 15vw, 150px); }
+}

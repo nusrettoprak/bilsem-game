@@ -46,6 +46,7 @@ function order(rng) {
   return {
     memory: { stimulus: { svg: row(shown) }, ms: 6000, prompt: "Bu sıraya dikkatlice bak." },
     prompt: "Hangi sırayı gördün?",
+    optionShape: "wide",
     options: rows.map((r) => ({ svg: row(r) })),
     optionKeys: rows.map((r) => r.join("|")),
     meta: { shown },
