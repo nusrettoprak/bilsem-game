@@ -36,3 +36,13 @@ test("g1-samerule: answer is never the lone odd-one-out among the options", () =
   }
 });
 test("samerule is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });
+
+test("g1-samerule: icon stems never share a colour too (red fruits would make a red distractor defensible)", () => {
+  for (let s = 1; s <= 3000; s++) {
+    const q = gen.make(makeRng(s), 1);
+    if (!q.meta.stem[0].startsWith("icon|")) continue;
+    const as = q.meta.stem.map(attrsOf);
+    assert.ok(as.every((a) => a.color), "icon keys carry a colour");
+    assert.ok(new Set(as.map((a) => a.color)).size > 1, `seed ${s}: ${q.meta.stem}`);
+  }
+});

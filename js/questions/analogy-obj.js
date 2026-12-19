@@ -9,6 +9,17 @@ export const RELATIONS = {
   tool: [["hammer", "nail"], ["key", "lock"], ["ball", "goal"]],
 };
 
+// Tabloda olmasa da çocuğun savunabileceği bağlar: bunlar C için çeldirici olmaz.
+export const NEAR = {
+  cat: ["bird", "bowl", "crab", "ball"],
+  dog: ["ball", "cat"],
+  fish: ["shell", "crab", "anchor", "ship"],
+  bird: ["cherry", "grapes", "strawberry", "pear", "apple"],
+  key: ["crown"],
+  ball: [],
+  hammer: [],
+};
+
 const PAIRS = Object.values(RELATIONS).flat();
 const related = (x, y) => PAIRS.some(([p, q]) => (p === x && q === y) || (p === y && q === x));
 // İlişkilerde "ikinci" taraf olan nesneler: çeldiricilerden en az biri bunlardan seçilir,
@@ -23,7 +34,7 @@ const gen = {
     requireDifficulty(gen, d);
     const rel = pick(rng, Object.keys(RELATIONS));
     const [[a, b], [c, dd]] = sample(rng, RELATIONS[rel], 2);
-    const ok = (x) => ![a, b, c, dd].includes(x) && !related(c, x);
+    const ok = (x) => ![a, b, c, dd].includes(x) && !related(c, x) && !(NEAR[c] || []).includes(x);
     const partners = sample(rng, B_SIDE.filter(ok), 2);
     const nPartners = 1 + Math.floor(rng() * 2);
     const firsts = partners.slice(0, nPartners);

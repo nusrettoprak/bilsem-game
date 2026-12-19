@@ -52,3 +52,12 @@ test("g1-sequence D2: answer is never the only option missing from the row", () 
   }
   assert.equal(giveaway, 0);
 });
+
+test("g1-sequence D2: dice growth has enough variety not to be memorised", () => {
+  const rows = new Set();
+  for (let s = 1; s <= 2000; s++) {
+    const q = gen.make(makeRng(s), 2);
+    if (q.meta.grow) rows.add(q.meta.shown.map((k) => k.split("|")[1]).join(""));
+  }
+  assert.ok(rows.size >= 8, `only ${rows.size}: ${[...rows]}`);
+});

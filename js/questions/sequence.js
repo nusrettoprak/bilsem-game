@@ -46,9 +46,9 @@ function repeat(rng) {
 function grow(rng) {
   const color = pick(rng, SAFE_COLORS);
   const up = rng() < 0.5;
-  const len = 4;
+  const len = rng() < 0.5 ? 3 : 4;
   // Sıradaki sayı 1-6 arasında kalsın.
-  const first = up ? int(rng, 1, 2) : int(rng, 5, 6);
+  const first = up ? int(rng, 1, 6 - len) : int(rng, len + 1, 6);
   const step = up ? 1 : -1;
   const ns = Array.from({ length: len }, (_, i) => first + i * step);
   const next = first + len * step;

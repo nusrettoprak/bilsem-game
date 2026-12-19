@@ -39,3 +39,14 @@ test("g1-analogy-obj: answer is not the only 'partner' object among options", ()
   assert.equal(giveaway, 0);
 });
 test("analogy-obj is registered", async () => { const { GENERATORS } = await import("../../js/questions/index.js"); assert.equal(GENERATORS[gen.id], gen); });
+
+test("g1-analogy-obj: no 'everyday' second answer (cat-bird, cat-aquarium, dog-ball...)", async () => {
+  const { NEAR } = await import("../../js/questions/analogy-obj.js");
+  assert.ok(NEAR.cat.includes("bird") && NEAR.cat.includes("bowl"));
+  for (let s = 1; s <= 3000; s++) {
+    const q = gen.make(makeRng(s), 1);
+    q.optionKeys.forEach((k, i) => {
+      if (i !== q.answer) assert.ok(!(NEAR[q.meta.c] || []).includes(k), `seed ${s}: ${q.meta.c} ~ ${k}`);
+    });
+  }
+});

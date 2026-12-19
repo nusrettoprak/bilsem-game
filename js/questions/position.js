@@ -5,7 +5,7 @@ import { int, sample, requireDifficulty } from "./util.js";
 const W = 140, H = 100;
 const KINDS = ["circle", "square", "triangle"];
 const GEN = { circle: "dairenin", square: "karenin", triangle: "üçgenin" };
-const MARGIN = 6; // noktanın şekil kenarlarına en az uzaklığı
+const MARGIN = 11; // nokta (r=5 + halka) çizgiye değmesin: merkez kenara en az 11 birim
 
 /** Çokgen şekillerin köşeleri (daire için null). */
 export function polygon({ kind, cx, cy, r }) {

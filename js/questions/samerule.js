@@ -6,12 +6,20 @@ import { KINDS, pick, sample, requireDifficulty, itemSvg } from "./util.js";
 const RULE_GROUPS = ["fruit", "animals"];
 
 const shapeKey = (kind, color) => `shape|${kind}|${color}`;
-const iconKey = (name, group) => `icon|${name}|${group}`;
+// Nesnelerin baskın rengi: kök üçlüsü aynı renkte olursa (ör. hep kırmızı meyveler) "renk" de ortak kural olur.
+const ICON_COLOR = {
+  apple: "red", pear: "green", banana: "yellow", cherry: "red", grapes: "purple", strawberry: "red",
+  fish: "orange", cat: "gray", dog: "brown", bird: "blue", turtle: "green", crab: "red",
+  anchor: "gray", ship: "brown", flag: "red", key: "yellow", crown: "yellow", shell: "pink",
+  hammer: "gray", nail: "gray", ball: "white", goal: "white", nest: "brown", kennel: "red",
+  bone: "white", bowl: "blue", lock: "yellow",
+};
+const iconKey = (name, group) => `icon|${name}|${group}|${ICON_COLOR[name]}`;
 
 /** Anahtarın özellikleri: şekil için {kind, color}, nesne için {name, group}. */
 export function attrsOf(key) {
-  const [t, a, b] = key.split("|");
-  return t === "shape" ? { kind: a, color: b } : { name: a, group: b };
+  const [t, a, b, c] = key.split("|");
+  return t === "shape" ? { kind: a, color: b } : { name: a, group: b, color: c };
 }
 
 const svgOf = (key) => {
@@ -46,7 +54,9 @@ function sameColor(rng) {
 
 function sameGroup(rng) {
   const g = pick(rng, RULE_GROUPS);
-  const [s1, s2, s3, ans] = sample(rng, ICON_GROUPS[g], 4);
+  let s1, s2, s3, ans;
+  do [s1, s2, s3, ans] = sample(rng, ICON_GROUPS[g], 4);
+  while (ICON_COLOR[s1] === ICON_COLOR[s2] && ICON_COLOR[s2] === ICON_COLOR[s3]);
   const otherGroups = sample(rng, Object.keys(ICON_GROUPS).filter((x) => x !== g), 3);
   return {
     stem: [s1, s2, s3].map((n) => iconKey(n, g)),

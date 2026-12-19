@@ -31,7 +31,7 @@ function inside(sh, p) {
 test("g1-position: dot is clearly inside or outside every shape", () => {
   for (let s = 1; s <= 300; s++) {
     const q = gen.make(makeRng(s), 1);
-    for (const l of q.meta.layouts) for (const sh of l.shapes) assert.ok(edgeDist(sh, l.dot) >= 4, `seed ${s}`);
+    for (const l of q.meta.layouts) for (const sh of l.shapes) assert.ok(edgeDist(sh, l.dot) >= 10, `seed ${s}: dot touches an outline`);
   }
 });
 
