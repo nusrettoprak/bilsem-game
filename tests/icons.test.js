@@ -35,3 +35,15 @@ test("flip changes the drawing; unknown name throws", () => {
 test("color overrides the main body colour", () => {
   assert.notEqual(icon("fish", { color: "red" }), icon("fish", { color: "blue" }));
 });
+
+test("12 'made from' icons render Style D, are named in Turkish, and stay out of ICON_NAMES", async () => {
+  const { MADE_ICONS } = await import("../js/icons.js");
+  assert.deepEqual(MADE_ICONS, ["tree", "pencil", "wheat", "bread", "sheep", "sweater", "cow", "milk", "chicken", "egg", "bee", "honey"]);
+  for (const n of MADE_ICONS) {
+    const s = icon(n);
+    assert.ok(s.includes('viewBox="0 0 100 100"'), n);
+    assert.ok(s.includes('stroke="#3a2a1c"'), n);
+    assert.ok(ICON_TR[n], n);
+    assert.ok(!ICON_NAMES.includes(n), `${n} would change older questions`);
+  }
+});

@@ -50,3 +50,37 @@ test("g1-analogy-obj: no 'everyday' second answer (cat-bird, cat-aquarium, dog-b
     });
   }
 });
+
+import { createHash } from "node:crypto";
+import { MADE, NEAR_MADE } from "../../js/questions/analogy-obj.js";
+
+test("g1-analogy-obj D1 output is unchanged for 200 seeds", () => {
+  let s = "";
+  for (let i = 1; i <= 200; i++) s += JSON.stringify(gen.make(makeRng(i), 1).optionKeys) + gen.make(makeRng(i), 1).stem.svg;
+  assert.equal(createHash("sha1").update(s).digest("hex"), "bf7c983defa408aa6de3549257725bbcfcd20ac5");
+});
+
+test("g1-analogy-obj D2: only 'made from' pairs; no defensible distractor; another product is always among the options", () => {
+  assert.deepEqual(MADE, [["tree", "pencil"], ["wheat", "bread"], ["sheep", "sweater"], ["cow", "milk"], ["chicken", "egg"], ["bee", "honey"]]);
+  assert.deepEqual([...NEAR_MADE.cow].sort(), ["egg", "honey"]);
+  const products = new Set(MADE.map((p) => p[1]));
+  const seenC = new Set();
+  for (let s = 1; s <= 400; s++) {
+    const q = gen.make(makeRng(s), 2);
+    const { rel, a, b, c } = q.meta;
+    seenC.add(c);
+    assert.equal(rel, "made");
+    assert.equal(q.prompt, "Hangisi bu ikiliye uyar?");
+    assert.ok(MADE.some(([x, y]) => x === a && y === b));
+    const answer = MADE.find(([x]) => x === c)[1];
+    assert.equal(q.optionKeys[q.answer], answer);
+    assert.equal(new Set(q.optionKeys).size, 4);
+    const others = q.optionKeys.filter((_, i) => i !== q.answer);
+    for (const k of others) {
+      assert.ok(![a, b, c].includes(k), `${k} repeats the stem`);
+      assert.ok(!(NEAR_MADE[c] || []).includes(k), `${c} ~ ${k} is defensible`);
+    }
+    assert.ok(others.some((k) => products.has(k)), "answer is the only product");
+  }
+  assert.equal(seenC.size, 6);
+});
