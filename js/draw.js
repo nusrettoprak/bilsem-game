@@ -272,3 +272,55 @@ export function cipherStem(pairs, code) {
   s += `<text x="${xe + eqW / 2}" y="${y + cell / 2 + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">=</text>` + QMARK(xe + eqW, y, cell);
   return wrap(s, keyW, y + cell);
 }
+
+// --- Kâğıt katlama: 4×4 delik ızgarası. Hücre (r,c) merkezi (c*40+20, r*40+20). ---
+const PAPER = 160, PC = 40;
+const PAPER_FILL = "#fdf3dc", PAPER_LINE = "#eadbb8", FOLD_LINE = "#c0392b";
+const holeDots = (cells, ox = 0, oy = 0) =>
+  cells.map(([r, c]) => `<circle cx="${ox + c * PC + 20}" cy="${oy + r * PC + 20}" r="10" fill="${OUTLINE}"/>`).join("");
+const paperLines = (ox, oy) =>
+  [1, 2, 3].map((i) =>
+    `<path d="M${ox + i * PC} ${oy} V${oy + PAPER} M${ox} ${oy + i * PC} H${ox + PAPER}" stroke="${PAPER_LINE}" stroke-width="2"/>`).join("");
+const FOLD_GEOM = {
+  v: { line: [80, 0, 80, 160], kept: "80,0 160,0 160,160 80,160", from: [40, 80], to: [120, 80] },
+  h: { line: [0, 80, 160, 80], kept: "0,80 160,80 160,160 0,160", from: [80, 40], to: [80, 120] },
+  d: { line: [0, 0, 160, 160], kept: "0,0 160,160 0,160", from: [112, 48], to: [48, 112] },
+  a: { line: [160, 0, 0, 160], kept: "160,0 160,160 0,160", from: [48, 48], to: [112, 112] },
+};
+const shiftPts = (pts, ox, oy) => pts.split(" ").map((p) => p.split(",").map(Number)).map(([x, y]) => `${x + ox},${y + oy}`).join(" ");
+
+/** Açık kâğıt: 4×4 ızgarada delikler. cells = [[r,c],...] */
+export function paper(cells) {
+  const o = 8;
+  return wrap(
+    `<rect x="${o}" y="${o}" width="${PAPER}" height="${PAPER}" rx="4" fill="${PAPER_FILL}" ${strokeAttr()}/>` +
+      paperLines(o, o) + holeDots(cells, o, o),
+    PAPER + 2 * o, PAPER + 2 * o,
+  );
+}
+
+/** İki kare: katlama çizgili açık kâğıt + kıvrık ok → katlanmış kâğıt ve delikler. */
+export function foldStrip(fold, holes) {
+  const g = FOLD_GEOM[fold];
+  const o = 12, gap = 90, x2 = o + PAPER + gap;
+  const [x1, y1, xe, ye] = g.line;
+  const [fx, fy] = g.from, [tx, ty] = g.to;
+  // Kıvrık ok: katlanan yarıdan kalan yarıya, dikine bükülmüş.
+  const mx = (fx + tx) / 2, my = (fy + ty) / 2, dx = tx - fx, dy = ty - fy;
+  const cx = mx - dy * 0.6, cy = my + dx * 0.6;
+  const ang = Math.atan2(ty - cy, tx - cx), hl = 14;
+  const head = [[tx, ty], [tx - hl * Math.cos(ang - 0.5), ty - hl * Math.sin(ang - 0.5)], [tx - hl * Math.cos(ang + 0.5), ty - hl * Math.sin(ang + 0.5)]]
+    .map(([x, y]) => `${x + o},${y + o}`).join(" ");
+  const open =
+    `<rect x="${o}" y="${o}" width="${PAPER}" height="${PAPER}" rx="4" fill="${PAPER_FILL}" ${strokeAttr()}/>` + paperLines(o, o) +
+    `<path d="M${x1 + o} ${y1 + o} L${xe + o} ${ye + o}" stroke="${FOLD_LINE}" stroke-width="4" stroke-dasharray="10 7"/>` +
+    `<path d="M${fx + o} ${fy + o} Q${cx + o} ${cy + o} ${tx + o} ${ty + o}" fill="none" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/>` +
+    `<polygon points="${head}" fill="#8b5a2b"/>`;
+  const ay = o + PAPER / 2;
+  const arrow = `<path d="M${o + PAPER + 18} ${ay} H${x2 - 26}" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/>` +
+    `<polygon points="${x2 - 30},${ay - 13} ${x2 - 12},${ay} ${x2 - 30},${ay + 13}" fill="#8b5a2b"/>`;
+  const folded =
+    `<rect x="${x2}" y="${o}" width="${PAPER}" height="${PAPER}" rx="4" fill="none" stroke="${PAPER_LINE}" stroke-width="3" stroke-dasharray="8 6"/>` +
+    `<polygon points="${shiftPts(g.kept, x2, o)}" fill="${PAPER_FILL}" ${strokeAttr()}/>` + holeDots(holes, x2, o);
+  return wrap(open + arrow + folded, x2 + PAPER + o, PAPER + 2 * o);
+}
