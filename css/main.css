@@ -453,3 +453,32 @@ button {
 @keyframes ship-rock { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
 @media (prefers-reduced-motion: reduce) { .map .ship-inner { animation: none; } }
 .map-screen { background: linear-gradient(rgba(10, 60, 90, .35), rgba(10, 60, 90, .35)), url("../assets/art/map-sea.webp") center / cover; }
+
+/* ---------- B2: ada sahnesi ve sandıklar ---------- */
+.island-screen { background: #f3d9a4 center / cover no-repeat; justify-content: space-between; }
+.island-screen .island-top { background: linear-gradient(rgba(255, 255, 255, .0), rgba(255, 255, 255, 0)); }
+.chest-row {
+  display: flex; justify-content: center; align-items: flex-end; gap: clamp(10px, 2.2vw, 34px);
+  width: min(66vw, 900px); margin-bottom: clamp(24px, 9vh, 110px);
+}
+.chest-spot { position: relative; isolation: isolate; width: clamp(110px, 13vw, 175px); display: grid; place-items: center; padding: 0; background: none; border: 0; }
+.chest-spot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 6px rgba(60, 35, 10, .45)); pointer-events: none; }
+.chest-spot .num {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  font-size: 24px; font-weight: 900; min-width: 44px; text-align: center;
+  background: var(--parchment); border: 3px solid var(--ink); border-radius: 999px; padding: 0 10px;
+}
+.chest-spot.locked img { filter: grayscale(.85) brightness(.7) drop-shadow(0 8px 6px rgba(60, 35, 10, .35)); }
+.chest-spot.next::before {
+  content: ""; position: absolute; inset: -38%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(255, 240, 150, 1) 0 45%, rgba(255, 205, 60, .6) 70%, transparent 100%);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.chest-spot.next img { animation: chest-hop 1.8s ease-in-out infinite; }
+@keyframes chest-hop { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(-12px) rotate(-3deg); } 90% { transform: translateY(0) rotate(2deg); } }
+.chest-spot:active img { transform: scale(.95); }
+@media (orientation: portrait) {
+  .chest-row { width: auto; display: grid; grid-template-columns: repeat(2, auto); gap: 34px 48px; margin-bottom: 24vh; }
+  .chest-spot { width: clamp(130px, 30vw, 200px); }
+}
+@media (prefers-reduced-motion: reduce) { .chest-spot.next img, .chest-spot.next::before { animation: none; } }
