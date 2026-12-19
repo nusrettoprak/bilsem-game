@@ -52,11 +52,10 @@ function grow(rng) {
   const step = up ? 1 : -1;
   const ns = Array.from({ length: len }, (_, i) => first + i * step);
   const next = first + len * step;
-  // Doğru cevabı içeren art arda 4 sayı (1-6), başlangıcı rastgele.
-  const lo = Math.max(1, next - 3), hi = Math.min(next, 3);
-  const start = int(rng, lo, Math.max(lo, hi));
-  const nums = [0, 1, 2, 3].map((i) => start + i);
-  const optionKeys = [next, ...nums.filter((n) => n !== next)].map((n) => dotsKey(n, color));
+  // Çeldiriciler: dizide olmayan bir sayı + dizinin son iki sayısı.
+  // Böylece "dizide görmediğim tek seçenek" kestirmesi işe yaramaz.
+  const unseen = [1, 2, 3, 4, 5, 6].filter((n) => n !== next && !ns.includes(n));
+  const optionKeys = [next, pick(rng, unseen), ns[len - 1], ns[len - 2]].map((n) => dotsKey(n, color));
   const shown = ns.map((n) => dotsKey(n, color));
   return { shown, optionKeys, meta: { shown, grow: true } };
 }

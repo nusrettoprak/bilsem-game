@@ -42,3 +42,13 @@ test("g1-sequence D2: repeat mode shows two full AAB/ABB cycles; growth mode ste
   }
   assert.deepEqual([...modes].sort(), ["grow", "repeat"]);
 });
+
+test("g1-sequence D2: answer is never the only option missing from the row", () => {
+  let giveaway = 0;
+  for (let s = 1; s <= 300; s++) {
+    const q = gen.make(makeRng(s), 2);
+    const novel = q.optionKeys.filter((k) => !q.meta.shown.includes(k));
+    if (novel.length === 1 && novel[0] === q.optionKeys[q.answer]) giveaway++;
+  }
+  assert.equal(giveaway, 0);
+});
