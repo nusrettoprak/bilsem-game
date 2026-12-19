@@ -1,8 +1,21 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "d3961b8286ad";
+const CACHE_VERSION = "2b34136838b5";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
+  "./assets/art/chest-closed.webp",
+  "./assets/art/chest-open.webp",
+  "./assets/art/coin.webp",
+  "./assets/art/gem.webp",
+  "./assets/art/parrot-fly.webp",
+  "./assets/art/parrot-happy.webp",
+  "./assets/art/parrot-idle.webp",
+  "./assets/art/parrot-oops.webp",
+  "./assets/art/parrot-spyglass.webp",
+  "./assets/art/parrot-talk.webp",
+  "./assets/art/pirate-happy.webp",
+  "./assets/art/pirate-idle.webp",
+  "./assets/art/pirate-wave.webp",
   "./assets/img/icon-180.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",

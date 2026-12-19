@@ -1,0 +1,60 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { listAssets } from "../tools/sw-version.mjs";
+
+const root = path.resolve(import.meta.dirname, "..");
+const ART = path.join(root, "assets/art");
+const REQUIRED = [
+  "parrot-idle", "parrot-happy", "parrot-oops", "parrot-fly", "parrot-spyglass",
+  "pirate-idle", "pirate-happy", "pirate-wave", "chest-closed", "chest-open", "coin", "gem",
+];
+
+/** WebP başlığından {w, h, alpha}. */
+function webpInfo(file) {
+  const b = fs.readFileSync(file);
+  assert.equal(b.toString("ascii", 0, 4), "RIFF", file);
+  assert.equal(b.toString("ascii", 8, 12), "WEBP", file);
+  const chunk = b.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    return { alpha: (b[20] & 0x10) !== 0, w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  }
+  if (chunk === "VP8L") {
+    const bits = b.readUInt32LE(21);
+    return { alpha: true, w: 1 + (bits & 0x3fff), h: 1 + ((bits >> 14) & 0x3fff) };
+  }
+  return { alpha: false, w: 0, h: 0 };
+}
+
+const file = (n) => path.join(ART, `${n}.webp`);
+
+test("every required art file is a WebP with alpha, within its size", () => {
+  for (const n of REQUIRED) {
+    assert.ok(fs.existsSync(file(n)), `${n}.webp missing`);
+    const i = webpInfo(file(n));
+    assert.ok(i.alpha, `${n} has no alpha`);
+    const max = n === "coin" || n === "gem" ? 128 : 512;
+    assert.ok(i.h <= max && i.w <= max * 1.6 && i.h >= max / 2, `${n}: ${i.w}x${i.h}`);
+  }
+});
+
+test("frames that are swapped share one canvas size", () => {
+  const same = (a, b) => assert.deepEqual(webpInfo(file(a)), webpInfo(file(b)), `${a} vs ${b}`);
+  same("chest-closed", "chest-open");
+  if (fs.existsSync(file("parrot-talk"))) same("parrot-idle", "parrot-talk");
+});
+
+test("art stays small and is precached", () => {
+  const total = fs.readdirSync(ART).reduce((s, f) => s + fs.statSync(path.join(ART, f)).size, 0);
+  assert.ok(total <= 1.6 * 1024 * 1024, `assets/art is ${total} bytes`);
+  assert.ok(listAssets(root).includes("./assets/art/parrot-idle.webp"));
+});
+
+test("app icons are square PNGs of the right size", () => {
+  for (const s of [180, 192, 512]) {
+    const b = fs.readFileSync(path.join(root, `assets/img/icon-${s}.png`));
+    assert.equal(b.readUInt32BE(16), s);
+    assert.equal(b.readUInt32BE(20), s);
+  }
+});

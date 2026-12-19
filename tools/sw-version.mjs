@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const DIRS = ["css", "js", "data", "assets/img", "assets/sounds", "assets/audio", "assets/questions"];
+const DIRS = ["css", "js", "data", "assets/art", "assets/img", "assets/sounds", "assets/audio", "assets/questions"];
 const JUNK = /^(\.|Thumbs\.db$|desktop\.ini$)/i;
 
 function walk(root, dir) {
