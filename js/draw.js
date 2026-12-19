@@ -362,3 +362,33 @@ export function pieceInBox(cells, color) {
     `<rect x="${ox + (x - minX) * WH}" y="${oy + (y - minY) * WH}" width="${WH}" height="${WH}" fill="${fill}" ${strokeAttr()}/>`).join("");
   return wrap(s, side, side);
 }
+
+// --- Simetri: sol yarı renkli hücreler, kesik çizgili ayna, sağ yarı boş. ---
+const SC = 40;
+const halfCells = (cells, w, h, ox, oy) => {
+  let s = "";
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const hit = cells.find((c) => c.x === x && c.y === y);
+    s += `<rect x="${ox + x * SC}" y="${oy + y * SC}" width="${SC}" height="${SC}" fill="${hit ? COLORS[hit.c] || hit.c : "#fffdf5"}" stroke="${hit ? OUTLINE : "#d9c9a3"}" stroke-width="2"/>`;
+  }
+  return s;
+};
+/** Sol yarı + ayna çizgisi + boş sağ yarı. left = [{x,y,c}], w×h yarım ızgara. */
+export function mirrorGrid(left, { w, h }) {
+  const o = 6, mx = o + w * SC;
+  const right = halfCells([], w, h, mx, o) +
+    `<text x="${mx + (w * SC) / 2}" y="${o + (h * SC) / 2 + 22}" text-anchor="middle" font-size="64" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">?</text>`;
+  return wrap(
+    halfCells(left, w, h, o, o) + right +
+      `<rect x="${o}" y="${o}" width="${2 * w * SC}" height="${h * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>` +
+      `<path d="M${mx} ${o - 4} V${o + h * SC + 4}" stroke="${FOLD_LINE}" stroke-width="5" stroke-dasharray="10 7"/>`,
+    2 * w * SC + 2 * o, h * SC + 2 * o,
+  );
+}
+/** Tek yarı (seçenek). */
+export function halfGrid(cells, { w, h }) {
+  const o = 6;
+  return wrap(halfCells(cells, w, h, o, o) +
+    `<rect x="${o}" y="${o}" width="${w * SC}" height="${h * SC}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`,
+  w * SC + 2 * o, h * SC + 2 * o);
+}
