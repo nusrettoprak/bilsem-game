@@ -28,3 +28,8 @@ test("option without svg/img/text is invalid", () => {
   assert.ok(validateQuestion({ ...valid(), options: [{ text: "1" }, {}, { text: "3" }] }).length > 0);
 });
 test("missing id is invalid", () => assert.ok(validateQuestion({ ...valid(), id: "" }).length > 0));
+test("question without stem (options-only, e.g. odd-one-out) is valid", () => {
+  const q = valid();
+  delete q.stem;
+  assert.deepEqual(validateQuestion(q), []);
+});

@@ -11,7 +11,7 @@ export function validateQuestion(q) {
   if (!q || typeof q !== "object") return ["soru nesne değil"];
   if (typeof q.id !== "string" || !q.id) errors.push(`${where}: id eksik`);
   if (typeof q.prompt !== "string" || !q.prompt.trim()) errors.push(`${where}: prompt boş`);
-  if (!isVisual(q.stem)) errors.push(`${where}: stem svg/img/text içermeli`);
+  if (q.stem !== undefined && q.stem !== null && !isVisual(q.stem)) errors.push(`${where}: stem svg/img/text içermeli`);
   if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 5) {
     errors.push(`${where}: 3-5 seçenek olmalı`);
   } else {
