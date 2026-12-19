@@ -494,3 +494,4 @@ button {
   .island-parrot { height: clamp(170px, 24vh, 270px); }
   .result-parrot { width: clamp(130px, 28vw, 220px); height: clamp(170px, 24vh, 290px); }
 }
+.map .ship { pointer-events: none; }
