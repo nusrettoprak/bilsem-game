@@ -324,3 +324,41 @@ export function foldStrip(fold, holes) {
     `<polygon points="${shiftPts(g.kept, x2, o)}" fill="${PAPER_FILL}" ${strokeAttr()}/>` + holeDots(holes, x2, o);
   return wrap(open + arrow + folded, x2 + PAPER + o, PAPER + 2 * o);
 }
+
+// --- Parça–bütün: 4×4 renkli kare, eksik parça kesik çizgili boşluk. ---
+const WH = 44;
+/** 4×4 kare; hole = [[x,y],...] boş hücreler. */
+export function wholeWithHole(hole, color) {
+  const fill = COLORS[color] || color;
+  const o = 6, isHole = (x, y) => hole.some(([a, b]) => a === x && b === y);
+  let s = "";
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+    const px = o + x * WH, py = o + y * WH;
+    s += isHole(x, y)
+      ? `<rect x="${px}" y="${py}" width="${WH}" height="${WH}" fill="#fff8e1"/>`
+      : `<rect x="${px}" y="${py}" width="${WH}" height="${WH}" fill="${fill}" stroke="${OUTLINE}" stroke-width="2"/>`;
+  }
+  // Boşluğun dış çizgisi: boş hücrenin dolu komşuya ya da kenara bakan kenarları.
+  let edges = "";
+  for (const [x, y] of hole) {
+    const px = o + x * WH, py = o + y * WH;
+    if (!isHole(x, y - 1)) edges += `M${px} ${py} H${px + WH} `;
+    if (!isHole(x, y + 1)) edges += `M${px} ${py + WH} H${px + WH} `;
+    if (!isHole(x - 1, y)) edges += `M${px} ${py} V${py + WH} `;
+    if (!isHole(x + 1, y)) edges += `M${px + WH} ${py} V${py + WH} `;
+  }
+  s += `<rect x="${o}" y="${o}" width="${4 * WH}" height="${4 * WH}" fill="none" stroke="${OUTLINE}" stroke-width="3.5"/>`;
+  s += `<path d="${edges}" stroke="#8b5a2b" stroke-width="4" stroke-dasharray="9 6" fill="none"/>`;
+  return wrap(s, 4 * WH + 2 * o, 4 * WH + 2 * o);
+}
+
+/** Parça, sabit 5×5 kutuda ortalanmış (seçenekler aynı ölçekte görünsün). */
+export function pieceInBox(cells, color) {
+  const fill = COLORS[color] || color;
+  const minX = Math.min(...cells.map((c) => c[0])), minY = Math.min(...cells.map((c) => c[1]));
+  const w = Math.max(...cells.map((c) => c[0])) - minX + 1, h = Math.max(...cells.map((c) => c[1])) - minY + 1;
+  const side = 5 * WH + 12, ox = (side - w * WH) / 2, oy = (side - h * WH) / 2;
+  const s = cells.map(([x, y]) =>
+    `<rect x="${ox + (x - minX) * WH}" y="${oy + (y - minY) * WH}" width="${WH}" height="${WH}" fill="${fill}" ${strokeAttr()}/>`).join("");
+  return wrap(s, side, side);
+}
