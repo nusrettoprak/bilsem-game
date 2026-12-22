@@ -6,6 +6,7 @@ import { renderVisual } from "./question.js";
 
 export const EXAM_SECONDS = 45;
 const NEXT_MS = 250; // seçim görünsün diye kısa bekleme, sonra sonraki soru
+const INPUT_LOCK_MS = 400; // yeni soru çizilince çift dokunuşun ikinci yarısı yeni soruyu cevaplamasın
 
 export function render(root, params, ctx) {
   const seconds = params.seconds > 0 ? params.seconds : EXAM_SECONDS;
@@ -14,7 +15,7 @@ export function render(root, params, ctx) {
   const session = createSession(questions);
   const blanks = [];
   const startedAt = Date.now();
-  let qTimer = null, memoryTimer = null, nextTimer = null;
+  let qTimer = null, memoryTimer = null, nextTimer = null, lockTimer = null;
   let inMemory = false, finished = false;
 
   const el = document.createElement("section");
@@ -40,8 +41,8 @@ export function render(root, params, ctx) {
   const $mem = el.querySelector(".memory-bar");
 
   const clearTimers = () => {
-    for (const t of [qTimer, memoryTimer, nextTimer]) if (t) clearTimeout(t);
-    qTimer = memoryTimer = nextTimer = null;
+    for (const t of [qTimer, memoryTimer, nextTimer, lockTimer]) if (t) clearTimeout(t);
+    qTimer = memoryTimer = nextTimer = lockTimer = null;
   };
 
   function restartBar(bar, ms, name) {
@@ -90,7 +91,12 @@ export function render(root, params, ctx) {
     $stem.innerHTML = hasStem ? renderVisual(q.stem, "stem-text") : "";
     $options.classList.toggle("only", !hasStem);
     $options.classList.toggle("wide", q.optionShape === "wide");
-    $options.classList.remove("locked");
+    $options.classList.add("locked");
+    if (lockTimer) clearTimeout(lockTimer);
+    lockTimer = setTimeout(() => {
+      lockTimer = null;
+      if (!session.isDone() && !finished) $options.classList.remove("locked");
+    }, INPUT_LOCK_MS);
     $options.innerHTML = q.options
       .map((o, k) => `<button class="option" type="button" data-i="${k}">${renderVisual(o, "opt-text")}</button>`)
       .join("");
