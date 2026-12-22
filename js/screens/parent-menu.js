@@ -1,6 +1,6 @@
 // Gizli ebeveyn menüsü: çark 3 saniye basılı tutulunca açılır.
 import { resetProgress, unlockAll } from "../state.js";
-import { buildReport, focusList } from "../report.js";
+import { buildReport, focusList, examRows } from "../report.js";
 
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -51,6 +51,20 @@ export function openParentMenu(ctx) {
 
   let view = "menu";
 
+  function examHtml(st) {
+    const rows = examRows(st.examHistory);
+    if (!rows.length) return `<h4>Deneme sınavları</h4><p>Henüz deneme sınavı yapılmadı. Haritadaki "Deneme sınavı" düğmesiyle başlatılabilir.</p>`;
+    const last = buildReport(rows[0].stats).filter((r) => r.pct < 100).slice(0, 5);
+    return `
+      <h4>Son deneme sınavları</h4>
+      <table class="rep-exams">
+        <tr><th>Tarih</th><th>Doğru</th><th>Süre</th><th>Boş</th></tr>
+        ${rows.map((r) => `<tr><td>${r.date}</td><td><b>${r.score}</b></td><td>${r.minutes} dk</td><td>${r.blank}</td></tr>`).join("")}
+      </table>
+      ${last.length ? `<p class="rep-note">Son sınavda yanlış ya da boş olan tipler: ${last.map((r) => `${esc(r.name)} ${r.correct}/${r.seen}`).join(" · ")}</p>` : ""}
+      <h4>Bütün sorular (testler + sınavlar)</h4>`;
+  }
+
   function reportHtml(st) {
     const rows = buildReport(st.questionStats);
     if (!rows.length) return `<p>Henüz çözülmüş soru yok. Birkaç test çözüldükten sonra burada hangi soru tiplerinde zorlandığı görünecek.</p>`;
@@ -75,6 +89,7 @@ export function openParentMenu(ctx) {
       ov.innerHTML = `
       <div class="panel report" role="dialog" aria-label="Rapor">
         <div class="row rep-head"><h3>Soru tiplerine göre rapor</h3><button class="btn small green" data-a="back" type="button">Geri</button></div>
+        ${examHtml(st)}
         ${reportHtml(st)}
         <div class="row"><button class="btn green" data-a="back" type="button">Geri</button></div>
       </div>`;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildReport, focusList, TYPE_NAMES } from "../js/report.js";
+import { buildReport, focusList, examRows, TYPE_NAMES } from "../js/report.js";
 
 test("report: merges difficulties per type and computes percentage", () => {
   const rows = buildReport({
@@ -69,4 +69,23 @@ test("report: focus lists weak type+difficulty pairs with enough data", () => {
 test("report: corrupt counts and prototype keys are cleaned", () => {
   const rows = buildReport({ "constructor@1": { seen: 5, correct: 5 }, "g1-odd@1": { seen: 6, correct: -3 } });
   assert.deepEqual(rows.map((r) => [r.name, r.correct, r.pct]), [["Farklı olan", 0, 0], ["constructor", 5, 100]]);
+});
+
+test("exam rows: newest first, date and minutes formatted", () => {
+  const rows = examRows([
+    { date: "2026-12-20T09:05:00.000Z", total: 30, correct: 18, blank: 3, ms: 754000, stats: {} },
+    { date: "2026-12-23T10:00:00.000Z", total: 30, correct: 24, blank: 0, ms: 600000, stats: {} },
+  ]);
+  assert.deepEqual(rows.map(({ date, score, minutes, blank }) => ({ date, score, minutes, blank })), [
+    { date: "23.12", score: "24/30", minutes: 10, blank: 0 },
+    { date: "20.12", score: "18/30", minutes: 13, blank: 3 },
+  ]);
+});
+
+test("exam rows: broken entries skipped, empty history gives none", () => {
+  assert.deepEqual(examRows(undefined), []);
+  assert.deepEqual(examRows([]), []);
+  const rows = examRows([null, { date: "x" }, { date: "2026-12-21T08:00:00.000Z", total: 30, correct: 20, blank: 1, ms: 60000 }]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].score, "20/30");
 });

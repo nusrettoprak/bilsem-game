@@ -527,3 +527,7 @@ button {
 .time-bar[hidden] { visibility: hidden; display: block; }
 .time-bar span { display: block; height: 100%; width: 100%; background: #3a86c8; transform-origin: left center; }
 .exam-screen .option.picked { outline: 6px solid #3a86c8; outline-offset: -6px; }
+.panel h4 { margin: 6px 0 0; font-size: 22px; }
+.rep-exams { border-collapse: collapse; font-size: 19px; }
+.rep-exams th, .rep-exams td { padding: 4px 16px 4px 0; text-align: left; }
+.rep-exams th { font-size: 15px; opacity: .7; font-weight: 600; }

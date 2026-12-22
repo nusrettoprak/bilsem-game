@@ -59,3 +59,24 @@ export function focusList(rows) {
     .slice(0, 3)
     .map((x) => x.text);
 }
+
+const two = (n) => String(n).padStart(2, "0");
+
+/** Deneme sınavı geçmişi → tablo satırları, en yeni önce. Bozuk kayıtlar atlanır. */
+export function examRows(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((h) => h && Number.isInteger(h.total) && Number.isInteger(h.correct) && !Number.isNaN(Date.parse(h.date)))
+    .map((h) => {
+      const d = new Date(h.date);
+      return {
+        when: d.getTime(),
+        date: `${two(d.getDate())}.${two(d.getMonth() + 1)}`,
+        score: `${h.correct}/${h.total}`,
+        minutes: Math.round((Number(h.ms) || 0) / 60000),
+        blank: Number.isInteger(h.blank) ? h.blank : 0,
+        stats: h.stats && typeof h.stats === "object" ? h.stats : {},
+      };
+    })
+    .sort((a, b) => b.when - a.when);
+}
