@@ -21,27 +21,48 @@ const islandOf = (id) => levels.filter((l) => l.pool.some((e) => e.generator.id 
 
 const out = document.getElementById("out");
 let html = "";
-for (const gen of Object.values(GENERATORS)) {
-  for (const d of gen.difficulties) {
-    html += `<h2>${NAMES[gen.id] || gen.id} — ${DIFF[d]} <span class="meta">(${gen.id}, ${islandOf(gen.id)})</span></h2><div class="cards">`;
-    for (let seed = 1; seed <= 4; seed++) {
-      try {
-        const q = gen.make(makeRng(seed), d);
-        const ok = gen.check(q) === q.answer;
-        html += `<div class="card"><div class="meta">örnek ${seed}${ok ? "" : ' · <span class="err">kontrol tutmadı!</span>'}</div>`;
-        if (q.memory) {
-          html += `<div class="memory">Hafıza: ${q.memory.ms / 1000} sn gösterilir — “${q.memory.prompt}”</div><div class="stem">${visual(q.memory.stimulus)}</div>`;
-        }
-        html += `<div class="prompt">🔊 ${q.prompt}</div>`;
-        if (q.stem) html += `<div class="stem">${visual(q.stem)}</div>`;
-        html += `<div class="opts">${q.options.map((o, i) => `<div class="opt${i === q.answer ? " ok" : ""}">${visual(o)}</div>`).join("")}</div></div>`;
-      } catch (e) {
-        html += `<div class="card err">${gen.id} D${d} örnek ${seed}: ${e.message}</div>`;
+
+function cards(gen, d, title) {
+  let h = `<h2>${title} <span class="meta">(${gen.id})</span></h2><div class="cards">`;
+  for (let seed = 1; seed <= 4; seed++) {
+    try {
+      const q = gen.make(makeRng(seed), d);
+      const ok = gen.check(q) === q.answer;
+      h += `<div class="card"><div class="meta">örnek ${seed}${ok ? "" : ' · <span class="err">kontrol tutmadı!</span>'}</div>`;
+      if (q.memory) {
+        h += `<div class="memory">Hafıza: ${q.memory.ms / 1000} sn gösterilir — “${q.memory.prompt}”</div><div class="stem">${visual(q.memory.stimulus)}</div>`;
       }
+      h += `<div class="prompt">🔊 ${q.prompt}</div>`;
+      if (q.stem) h += `<div class="stem">${visual(q.stem)}</div>`;
+      h += `<div class="opts">${q.options.map((o, i) => `<div class="opt${i === q.answer ? " ok" : ""}">${visual(o)}</div>`).join("")}</div></div>`;
+    } catch (e) {
+      h += `<div class="card err">${gen.id} D${d} örnek ${seed}: ${e.message}</div>`;
     }
-    html += "</div>";
   }
+  return h + "</div>";
 }
-html += `<h2>"Neyden yapılır" çizimleri <span class="meta">(12 yeni nesne)</span></h2><div class="cards">` +
+
+// ?ada=N : yalnız N. adanın soru grubu (sandıklara göre).
+const ada = Number(new URLSearchParams(location.search).get("ada"));
+const level = levels[ada - 1];
+if (level) {
+  const label = (e) => e.review ? "Tekrar (önceki adalardan)" : !e.tests ? "Bütün sandıklar" : e.tests.includes(0) ? "1.–2. sandık" : "3.–4. sandık";
+  html += `<h1>${ada}. ada — ${level.name}</h1>`;
+  const seen = new Set();
+  for (const group of ["Bütün sandıklar", "1.–2. sandık", "3.–4. sandık", "Tekrar (önceki adalardan)"]) {
+    const entries = level.pool.filter((e) => label(e) === group && !seen.has(`${group}|${e.generator.id}@${e.difficulty}`));
+    if (!entries.length) continue;
+    html += `<h1 style="margin-top:28px">${group}</h1>`;
+    for (const e of entries) {
+      seen.add(`${group}|${e.generator.id}@${e.difficulty}`);
+      html += cards(e.generator, e.difficulty, `${NAMES[e.generator.id] || e.generator.id} — ${DIFF[e.difficulty]}`);
+    }
+  }
+} else {
+  for (const gen of Object.values(GENERATORS)) {
+    for (const d of gen.difficulties) html += cards(gen, d, `${NAMES[gen.id] || gen.id} — ${DIFF[d]} <span class="meta">(${islandOf(gen.id)})</span>`);
+  }
+  html += `<h2>"Neyden yapılır" çizimleri <span class="meta">(12 yeni nesne)</span></h2><div class="cards">` +
   MADE_ICONS.map((n) => `<div class="card"><div class="opt">${icon(n)}</div><div class="meta">${ICON_TR[n]}</div></div>`).join("") + "</div>";
+}
 out.innerHTML = html;
