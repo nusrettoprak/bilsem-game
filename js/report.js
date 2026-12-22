@@ -18,26 +18,44 @@ export const MIN_SEEN = 5;
 
 const pct = (c, s) => Math.round((100 * c) / s);
 const band = (p) => (p < 70 ? "weak" : p < 85 ? "mid" : "good");
+const count = (v) => Math.max(0, Math.floor(Number(v) || 0));
 
-/** questionStats → tip başına satırlar; en zayıf önce, az veri en sonda. */
+/**
+ * questionStats → tip başına satırlar. Renk ve sıra, yeterli verisi olan en zayıf
+ * zorluk düzeyine göre belirlenir (kolaydaki başarı ortadaki zorluğu gizlemesin).
+ * Az veri olan tipler en sonda.
+ */
 export function buildReport(stats) {
   const byId = new Map();
   for (const [key, v] of Object.entries(stats || {})) {
     const m = /^(.+)@(\d+)$/.exec(key);
-    const seen = Number(v?.seen) || 0;
+    const seen = count(v?.seen);
     if (!m || seen <= 0) continue;
-    const correct = Math.min(seen, Number(v?.correct) || 0);
-    const row = byId.get(m[1]) || { id: m[1], name: TYPE_NAMES[m[1]] || m[1], seen: 0, correct: 0, levels: [] };
+    const correct = Math.min(seen, count(v?.correct));
+    const id = m[1];
+    const name = Object.hasOwn(TYPE_NAMES, id) ? TYPE_NAMES[id] : id;
+    const row = byId.get(id) || { id, name, seen: 0, correct: 0, levels: [] };
     const d = Number(m[2]);
     row.seen += seen;
     row.correct += correct;
-    row.levels.push({ d, label: DIFF_LABELS[d] || String(d), seen, correct, pct: pct(correct, seen) });
-    byId.set(m[1], row);
+    row.levels.push({ d, label: Object.hasOwn(DIFF_LABELS, d) ? DIFF_LABELS[d] : String(d), seen, correct, pct: pct(correct, seen) });
+    byId.set(id, row);
   }
   const rows = [...byId.values()].map((r) => {
     const p = pct(r.correct, r.seen);
     const fewData = r.seen < MIN_SEEN;
-    return { ...r, pct: p, fewData, band: fewData ? "few" : band(p), levels: r.levels.sort((a, b) => a.d - b.d) };
+    const enough = r.levels.filter((l) => l.seen >= MIN_SEEN).map((l) => l.pct);
+    const score = enough.length ? Math.min(...enough) : p;
+    return { ...r, pct: p, score, fewData, band: fewData ? "few" : band(score), levels: r.levels.sort((a, b) => a.d - b.d) };
   });
-  return rows.sort((a, b) => a.fewData - b.fewData || a.pct - b.pct || b.seen - a.seen);
+  return rows.sort((a, b) => a.fewData - b.fewData || a.score - b.score || a.pct - b.pct || b.seen - a.seen);
+}
+
+/** Çalışılması önerilen en fazla 3 "tip (düzey)": yeterli veri ve %70 altı. */
+export function focusList(rows) {
+  return rows
+    .flatMap((r) => r.levels.filter((l) => l.seen >= MIN_SEEN && l.pct < 70).map((l) => ({ text: `${r.name} (${l.label})`, pct: l.pct })))
+    .sort((a, b) => a.pct - b.pct)
+    .slice(0, 3)
+    .map((x) => x.text);
 }

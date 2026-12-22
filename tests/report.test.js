@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildReport, TYPE_NAMES } from "../js/report.js";
+import { buildReport, focusList, TYPE_NAMES } from "../js/report.js";
 
 test("report: merges difficulties per type and computes percentage", () => {
   const rows = buildReport({
@@ -42,4 +42,31 @@ test("report: unknown ids and empty or broken stats do not crash", () => {
 test("report: every registered generator has a Turkish name", async () => {
   const { GENERATORS } = await import("../js/questions/index.js");
   for (const g of Object.values(GENERATORS)) assert.ok(TYPE_NAMES[g.id], `${g.id} has no name`);
+});
+
+test("report: a weak difficulty is not hidden by an easy one", () => {
+  const rows = buildReport({
+    "g1-sequence@1": { seen: 20, correct: 20 },
+    "g1-sequence@2": { seen: 8, correct: 3 },
+    "g1-odd@1": { seen: 10, correct: 7 },
+  });
+  const seq = rows.find((r) => r.id === "g1-sequence");
+  assert.equal(seq.pct, 82);
+  assert.equal(seq.band, "weak");
+  assert.equal(rows[0].id, "g1-sequence");
+});
+
+test("report: focus lists weak type+difficulty pairs with enough data", () => {
+  const f = focusList(buildReport({
+    "g1-sequence@1": { seen: 20, correct: 20 },
+    "g1-sequence@2": { seen: 8, correct: 3 },
+    "g1-fold@1": { seen: 10, correct: 6 },
+    "g1-shadow@2": { seen: 3, correct: 0 },
+  }));
+  assert.deepEqual(f, ["Örüntü (orta)", "Kâğıt katlama (kolay)"]);
+});
+
+test("report: corrupt counts and prototype keys are cleaned", () => {
+  const rows = buildReport({ "constructor@1": { seen: 5, correct: 5 }, "g1-odd@1": { seen: 6, correct: -3 } });
+  assert.deepEqual(rows.map((r) => [r.name, r.correct, r.pct]), [["Farklı olan", 0, 0], ["constructor", 5, 100]]);
 });

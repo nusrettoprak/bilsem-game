@@ -1,6 +1,8 @@
 // Gizli ebeveyn menüsü: çark 3 saniye basılı tutulunca açılır.
 import { resetProgress, unlockAll } from "../state.js";
-import { buildReport, MIN_SEEN } from "../report.js";
+import { buildReport, focusList } from "../report.js";
+
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** Uzun basma. Erken bırakılırsa iptal olur. Ayırma fonksiyonu döndürür. */
 export function attachLongPress(el, ms, onFire) {
@@ -53,18 +55,18 @@ export function openParentMenu(ctx) {
     const rows = buildReport(st.questionStats);
     if (!rows.length) return `<p>Henüz çözülmüş soru yok. Birkaç test çözüldükten sonra burada hangi soru tiplerinde zorlandığı görünecek.</p>`;
     const seen = rows.reduce((n, r) => n + r.seen, 0), correct = rows.reduce((n, r) => n + r.correct, 0);
-    const weak = rows.filter((r) => r.band === "weak").slice(0, 3);
+    const focus = focusList(rows);
     const line = (r) => `
       <div class="rep-row ${r.band}">
-        <div class="rep-name">${r.name}<small>${r.levels.map((l) => `${l.label} ${l.correct}/${l.seen}`).join(" · ")}</small></div>
+        <div class="rep-name">${esc(r.name)}<small>${r.levels.map((l) => `${l.label} ${l.correct}/${l.seen}`).join(" · ")}</small></div>
         <div class="rep-bar"><span style="width:${r.pct}%"></span></div>
         <div class="rep-pct">${r.fewData ? "az veri" : `%${r.pct}`}<small>${r.correct}/${r.seen}</small></div>
       </div>`;
     return `
       <div class="row">Toplam: <b>${correct}/${seen}</b> doğru (%${Math.round((100 * correct) / seen)})</div>
-      ${weak.length ? `<div class="row rep-focus">Çalışılması önerilen: <b>${weak.map((r) => r.name).join(", ")}</b></div>` : ""}
+      ${focus.length ? `<div class="row rep-focus">Çalışılması önerilen: <b>${esc(focus.join(", "))}</b></div>` : ""}
       <div class="rep-list">${rows.map(line).join("")}</div>
-      <p class="rep-note">Kırmızı: %70 altı · Sarı: %70–84 · Yeşil: %85 ve üstü · ${MIN_SEEN}'ten az görülen tipler "az veri".</p>`;
+      <p class="rep-note">Bu iPad'de bugüne kadar çözülen bütün sorular. Renk, tipin en zayıf düzeyine göredir: kırmızı %70 altı · sarı %70–84 · yeşil %85 ve üstü. 5 sorudan az görülen tipler "az veri".</p>`;
   }
 
   function draw() {
@@ -72,7 +74,7 @@ export function openParentMenu(ctx) {
     if (view === "report") {
       ov.innerHTML = `
       <div class="panel report" role="dialog" aria-label="Rapor">
-        <h3>Soru tiplerine göre rapor</h3>
+        <div class="row rep-head"><h3>Soru tiplerine göre rapor</h3><button class="btn small green" data-a="back" type="button">Geri</button></div>
         ${reportHtml(st)}
         <div class="row"><button class="btn green" data-a="back" type="button">Geri</button></div>
       </div>`;
