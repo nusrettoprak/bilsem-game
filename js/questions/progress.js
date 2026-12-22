@@ -2,8 +2,8 @@
 // Türler (eşit sıklıkta):
 //  beads — 6 boncuklu çubuk, biri "?". D1 tekrar (1-3-2,1-3-2), D2 ayna (1-2-3,3-2-1).
 //  tri   — 6 parçalı üçgen. D1 koyu parçalar okuma sırasıyla birer artar; D2 tek koyu parça kenarda birer adım yürür.
-//  lines — paralel çizgiler. D1 sayı birer artar; D2 sayı artar ve çizgiler 45° döner.
-//  pie   — 8 dilimli daire. D1 her adımda 1 dilim, D2 2 dilim eksilir (hep aynı yandan).
+//  lines — paralel çizgiler. D1 sayı birer artar ya da azalır; D2 ayrıca çizgiler 45° döner.
+//  pie   — 8 dilimli daire, pay hep aynı yandan azalır ya da artar. D1 adım 1 dilim, D2 adım 2 dilim.
 // Seçenekler iki özelliğin 2×2 birleşimidir (ya da hepsi tek parça / 1-4 boncuk): karşılaştırarak bulunamaz.
 import { row, wrap, COLORS, OUTLINE } from "../draw.js";
 import { int, pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
@@ -113,11 +113,12 @@ function triQ(rng, d) {
 }
 
 function linesQ(rng, d) {
-  const s = int(rng, 1, 2), a0 = pick(rng, [0, 45, 90, 135]);
+  const up = rng() < 0.5, a0 = pick(rng, [0, 45, 90, 135]);
+  const dn = up ? 1 : -1, s = up ? int(rng, 1, 2) : int(rng, 5, 6);
   const turn = d === 1 ? 0 : pick(rng, [45, 135]);
-  const frames = [0, 1, 2].map((i) => ({ n: s + i, a: (a0 + i * turn) % 180 }));
-  const N = s + 3, A = (a0 + 3 * turn) % 180;
-  const N2 = pick(rng, [N - 1, N + 1]);
+  const frames = [0, 1, 2].map((i) => ({ n: s + i * dn, a: (a0 + i * turn) % 180 }));
+  const N = s + 3 * dn, A = (a0 + 3 * turn) % 180;
+  const N2 = pick(rng, [N - 1, N + 1].filter((v) => v >= 1 && v <= 6));
   const A2 = d === 1 ? pick(rng, [0, 45, 90, 135].filter((x) => x !== A)) : pick(rng, [frames[2].a, (A + turn) % 180]);
   const opts = [[N, A], [N2, A], [N, A2], [N2, A2]];
   return {
@@ -129,12 +130,15 @@ function linesQ(rng, d) {
 }
 
 function pieQ(rng, d) {
-  const step = d === 1 ? 1 : 2, k0 = pick(rng, [8, 7]);
+  // Azalan: 8,7,6 → 5 … ; artan: 1,2,3 → 4 … (dolu daire yanı belirsiz olduğundan cevap en çok 7).
+  const grow = rng() < 0.5;
+  const step = (d === 1 ? 1 : 2) * (grow ? 1 : -1);
+  const k0 = grow ? (d === 1 ? int(rng, 1, 3) : 1) : pick(rng, [8, 7]);
   const side = pick(rng, ["L", "R"]), other = side === "L" ? "R" : "L";
   const base = int(rng, 0, 7), color = pick(rng, ["green", "red", "blue"]);
-  const frames = [0, 1, 2].map((i) => ({ k: k0 - i * step, side }));
-  const K = k0 - 3 * step;
-  const K2 = K === 1 ? 2 : pick(rng, [K - 1, K + 1]);
+  const frames = [0, 1, 2].map((i) => ({ k: k0 + i * step, side }));
+  const K = k0 + 3 * step;
+  const K2 = pick(rng, [K - 1, K + 1].filter((v) => v >= 1 && v <= 7));
   const opts = [[K, side], [K2, side], [K, other], [K2, other]];
   return {
     stem: { svg: row([...frames.map((f) => pie(f.k, f.side, base, color)), null]) },

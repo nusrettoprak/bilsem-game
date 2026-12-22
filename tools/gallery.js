@@ -23,9 +23,26 @@ const islandOf = (id) => levels.filter((l) => l.pool.some((e) => e.generator.id 
 const out = document.getElementById("out");
 let html = "";
 
+// Birbirinin aynısı görünen örnekleri atla; türü (meta.kind) olan üreteçlerde önce farklı türleri göster.
+function pickSeeds(gen, d) {
+  const seen = new Set(), kinds = new Set(), out = [];
+  const look = (q) => (q.stem ? visual(q.stem) : "") + (q.memory ? visual(q.memory.stimulus) : "");
+  for (const strict of [true, false]) {
+    for (let seed = 1; seed <= 60 && out.length < 4; seed++) {
+      if (out.includes(seed)) continue;
+      let q;
+      try { q = gen.make(makeRng(seed), d); } catch { out.push(seed); continue; }
+      const kind = q.meta?.kind;
+      if (seen.has(look(q)) || (strict && kind && kinds.has(kind))) continue;
+      seen.add(look(q)); if (kind) kinds.add(kind); out.push(seed);
+    }
+  }
+  return out;
+}
+
 function cards(gen, d, title) {
   let h = `<h2>${title} <span class="meta">(${gen.id})</span></h2><div class="cards">`;
-  for (let seed = 1; seed <= 4; seed++) {
+  for (const seed of pickSeeds(gen, d)) {
     try {
       const q = gen.make(makeRng(seed), d);
       const ok = gen.check(q) === q.answer;

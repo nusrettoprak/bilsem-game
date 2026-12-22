@@ -65,17 +65,19 @@ test("g1-progress tri/lines/pie: the answer continues the shown change by the sa
     const ans = q.optionKeys[q.answer];
     if (kind === "lines") {
       const [a, b, c] = frames;
-      assert.equal(b.n - a.n, 1); assert.equal(c.n - b.n, 1);
+      assert.ok(Math.abs(b.n - a.n) === 1 && c.n - b.n === b.n - a.n);
+      assert.ok(2 * c.n - b.n >= 1 && 2 * c.n - b.n <= 6);
       const turn = (b.a - a.a + 180) % 180;
       assert.equal(turn, d === 1 ? 0 : (c.a - b.a + 180) % 180);
       if (d === 2) assert.ok(turn === 45 || turn === 135);
-      assert.equal(ans, `${c.n + 1}@${(c.a + turn) % 180}`);
+      assert.equal(ans, `${2 * c.n - b.n}@${(c.a + turn) % 180}`);
     } else if (kind === "pie") {
-      const step = d === 1 ? 1 : 2;
-      assert.ok(frames.every((f, i) => i === 0 || frames[i - 1].k - f.k === step));
+      const step = frames[1].k - frames[0].k;
+      assert.equal(Math.abs(step), d === 1 ? 1 : 2);
+      assert.ok(frames.every((f, i) => i === 0 || f.k - frames[i - 1].k === step));
       assert.ok(frames.every((f) => f.side === frames[0].side));
-      assert.equal(ans, `${frames[2].k - step}@${frames[0].side}`);
-      assert.ok(frames[2].k - step >= 1);
+      assert.equal(ans, `${frames[2].k + step}@${frames[0].side}`);
+      assert.ok(frames[2].k + step >= 1 && frames[2].k + step <= 7);
     } else {
       const cells = frames.map((f) => f.split(",").filter(Boolean).map(Number));
       if (d === 1) {
@@ -97,5 +99,23 @@ test("g1-progress tri D1: only the answer is 'last frame plus one cell'", () => 
     const last = q.meta.frames[2].split(",");
     const plusOne = q.optionKeys.filter((k) => { const c = k.split(","); return c.length === last.length + 1 && last.every((x) => c.includes(x)); });
     assert.deepEqual(plusOne, [q.optionKeys[q.answer]], `seed ${s}: ${q.optionKeys}`);
+  }
+});
+
+test("g1-progress: pies both shrink and grow; lines both increase and decrease; enough different questions", () => {
+  for (const d of [1, 2]) {
+    const dirs = { pie: new Set(), lines: new Set() };
+    const stems = new Set();
+    let n = 0;
+    for (let s = 1; s <= N; s++) {
+      const q = gen.make(makeRng(s), d);
+      n++; stems.add(q.stem.svg);
+      const f = q.meta.frames;
+      if (q.meta.kind === "pie") dirs.pie.add(Math.sign(f[1].k - f[0].k));
+      if (q.meta.kind === "lines") dirs.lines.add(Math.sign(f[1].n - f[0].n));
+    }
+    assert.deepEqual([...dirs.pie].sort(), [-1, 1], `D${d} pie`);
+    assert.deepEqual([...dirs.lines].sort(), [-1, 1], `D${d} lines`);
+    assert.ok(stems.size >= n * 0.3, `D${d}: only ${stems.size} different pictures in ${n}`);
   }
 });
