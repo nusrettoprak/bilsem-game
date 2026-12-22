@@ -9,10 +9,13 @@ import { pick, requireDifficulty, uniqueIndex } from "./util.js";
 
 // Taban biçimleri (soldan sağa sütun uzunlukları); önce biçim seçilir ki her biçim eşit sıklıkta çıksın.
 const FOOT = {
-  1: [[2, 1], [2, 2], [2, 1, 1], [2, 2, 1]],
+  1: [[2, 1], [2, 2], [2, 1, 1], [2, 2, 1], [1, 1, 1]],
   2: [[3, 1], [3, 2], [3, 3], [3, 1, 1], [3, 2, 1]],
 };
 const TOTAL = { 1: [3, 6], 2: [6, 12] };
+// Seçenekler soru başına tek bir yönde çizilir (hepsi aynı yönde). D1'de yalnız resmin doğal iki
+// okunuşu (olduğu gibi ya da çapraz), D2'de 8 yönün hepsi.
+const TURNS = { 1: [0, 6], 2: [0, 1, 2, 3, 4, 5, 6, 7] };
 
 /** Tabana yükseklik verir: her kare en az 1, en çok 3; arkadan öne ve soldan sağa hiç artmaz. */
 function build(rng, foot, total) {
@@ -42,6 +45,9 @@ const D4 = [([x, y]) => [x, y], ([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, 
   ([x, y]) => [-x, y], ([x, y]) => [x, -y], ([x, y]) => [y, x], ([x, y]) => [-y, -x]];
 const images = (cells) => new Set(D4.map((f) => norm(cells.map(f))));
 const diff = (a, b) => { const A = new Set(a.split("|")), B = new Set(b.split("|")); return [...A].filter((x) => !B.has(x)).length + [...B].filter((x) => !A.has(x)).length; };
+// D4[t]∘(x↔y) ile aynı dönüşümün sırası.
+const PROBE = [[1, 0], [0, 2]];
+const composeAcross = (t) => D4.findIndex((f) => PROBE.every(([x, y]) => `${f([y, x])}` === `${D4[t]([x, y])}`));
 const classOf = (cells) => [...images(cells)].sort()[0];
 
 // 3×3'e sığan bütün boş olmayan merdivenler (sütun uzunlukları a>=b>=c).
@@ -85,23 +91,30 @@ const gen = {
         keys.push(take(pick(rng, c)));
       }
       if (keys.length < 4) continue;
+      const turn = pick(rng, TURNS[d]);
+      // Yapı yarı yarıya çapraz çevrilerek çizilir (x↔y; görünürlük kuralı simetrik). Seçenekler aynı
+      // kalır, yön kaydı (meta.turn) çevirmeyi de içerir.
+      const across = rng() < 0.5;
+      const shown = across ? cubes.map(({ x, y, z }) => ({ x: y, y: x, z })) : cubes;
+      const turnShown = across ? composeAcross(turn) : turn;
+      const turned = keys.map((k) => norm(k.split("|").map((p) => D4[turn](p.split(",").map(Number)))));
       // "Diğerlerine en çok benzeyen" doğru cevap olmasın.
-      const sums = keys.map((a) => keys.reduce((t, b) => t + diff(a, b), 0));
+      const sums = turned.map((a) => turned.reduce((t, b) => t + diff(a, b), 0));
       if (sums.filter((v) => v <= sums[0]).length === 1) continue;
       const color = pick(rng, SAFE_COLORS);
       return {
         id: gen.id, type: gen.type, difficulty: d, answer: 0,
         prompt: "Bu yapıya yukarıdan bakınca hangisini görürsün?",
-        stem: { svg: isoCubes(cubes, { color }) },
-        options: keys.map((k) => ({ svg: topGrid(k.split("|").map((p) => p.split(",").map(Number)), { cols: 3, rows: 3, color }) })),
-        optionKeys: keys,
-        meta: { cubes },
+        stem: { svg: isoCubes(shown, { color }) },
+        options: turned.map((k) => ({ svg: topGrid(k.split("|").map((p) => p.split(",").map(Number)), { cols: 3, rows: 3, color }) })),
+        optionKeys: turned,
+        meta: { cubes: shown, turn: turnShown },
       };
     }
   },
   check(q) {
     const cells = [...new Set(q.meta.cubes.map((c) => `${c.x},${c.y}`))].map((s) => s.split(",").map(Number));
-    return uniqueIndex(q.optionKeys, norm(cells));
+    return uniqueIndex(q.optionKeys, norm(cells.map(D4[q.meta.turn])));
   },
 };
 

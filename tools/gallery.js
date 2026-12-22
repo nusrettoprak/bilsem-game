@@ -26,7 +26,11 @@ let html = "";
 // Birbirinin aynısı görünen örnekleri atla; türü (meta.kind) olan üreteçlerde önce farklı türleri göster.
 function pickSeeds(gen, d) {
   const seen = new Set(), kinds = new Set(), out = [];
-  const look = (q) => (q.stem ? visual(q.stem) : "") + (q.memory ? visual(q.memory.stimulus) : "");
+  // İçerik karşılaştırılır (renk farkı "farklı soru" sayılmaz): meta + seçenek anahtarları.
+  // Küp yapıları çapraz çevrilmiş halleriyle aynı sayılır.
+  const cubesKey = (cs) => [cs, cs.map(({ x, y, z }) => ({ x: y, y: x, z }))]
+    .map((c) => c.map(({ x, y, z }) => `${x}${y}${z}`).sort().join(" ")).sort()[0];
+  const look = (q) => (q.meta?.cubes ? cubesKey(q.meta.cubes) : JSON.stringify(q.meta ?? q.stem) + [...q.optionKeys].sort().join("/"));
   for (const strict of [true, false]) {
     for (let seed = 1; seed <= 60 && out.length < 4; seed++) {
       if (out.includes(seed)) continue;

@@ -44,8 +44,9 @@ test("g1-cubetop: answer is the footprint; no other option is a turn or mirror o
     for (let s = 1; s <= 300; s++) {
       const q = gen.make(makeRng(s), d);
       const fp = footprintOf(q.meta.cubes);
-      assert.equal(q.optionKeys[q.answer], fp);
       const imgs = images(parse(fp));
+      assert.equal(q.optionKeys[q.answer], norm(parse(fp).map(D4[q.meta.turn])));
+      if (d === 1) assert.ok([0, 6].includes(q.meta.turn), "D1 only as-is or across");
       q.optionKeys.forEach((k, i) => {
         if (i !== q.answer) assert.ok(!imgs.has(norm(parse(k))), `D${d} seed ${s}: ${k} is a turn/mirror of ${fp}`);
       });
@@ -64,7 +65,7 @@ test("g1-cubetop: cell count does not give the answer away; front view is a comm
       const { cubes } = q.meta;
       const W = Math.max(...cubes.map((c) => c.x)) + 1;
       const fv = norm(Array.from({ length: W }, (_, x) => Math.max(...cubes.filter((c) => c.x === x).map((c) => c.z + 1)))
-        .flatMap((h, x) => Array.from({ length: h }, (_, r) => [x, r])));
+        .flatMap((h, x) => Array.from({ length: h }, (_, r) => [x, r])).map(D4[q.meta.turn]));
       if (q.optionKeys.includes(fv)) front++;
     }
     assert.ok(front >= 120, `D${d}: front view only in ${front}/300`);
@@ -91,5 +92,16 @@ test("g1-cubetop: the answer is never the single option most like all the others
     const min = Math.min(...sums);
     const best = sums.map((v, i) => (v === min ? i : -1)).filter((i) => i >= 0);
     assert.ok(!(best.length === 1 && best[0] === q.answer), `D${d} seed ${s}`);
+  }
+});
+
+test("g1-cubetop: enough different questions (structure + options) at both levels", () => {
+  for (const [d, min] of [[1, 80], [2, 200]]) {
+    const seen = new Set();
+    for (let s = 1; s <= 400; s++) {
+      const q = gen.make(makeRng(s), d);
+      seen.add(q.meta.cubes.map((c) => `${c.x}${c.y}${c.z}`).sort().join(" ") + "|" + [...q.optionKeys].sort().join("/"));
+    }
+    assert.ok(seen.size >= min, `D${d}: only ${seen.size} different questions`);
   }
 });
