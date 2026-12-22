@@ -18,7 +18,7 @@ function instantiate(item, rng) {
   return { ...q, id: `${item.key}#${seed}`, statKey: item.key };
 }
 
-function shuffleQuestionOptions(q, rng) {
+export function shuffleQuestionOptions(q, rng) {
   if (q.shuffleOptions === false) return q;
   const order = shuffle(q.options.map((_, i) => i), rng);
   const out = { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
@@ -92,7 +92,7 @@ function arrange(rows, rng) {
   return out;
 }
 
-function instantiatePool(e, rng) {
+export function instantiatePool(e, rng) {
   const seed = Math.floor(rng() * 1e9);
   const q = e.generator.make(makeRng(seed), e.difficulty);
   const key = statKeyOf(e);
