@@ -90,7 +90,7 @@ function triQ(rng, d) {
     const frames = [s, s + 1, s + 2].map((n) => setKey(order.slice(0, n)));
     const lo = K === 5 ? 4 : pick(rng, [3, 4]);
     const L = order.slice(0, lo), H = order.slice(0, lo + 1);
-    const removed = order[lo - 1], x = order[int(rng, lo + 1, 5)];
+    const removed = order[K - 2], x = order[int(rng, lo + 1, 5)]; // hep son karede görünen bir parça
     const swap = (set) => [...set.filter((c) => c !== removed), x];
     const sets = K === lo ? [L, H, swap(L), swap(H)] : [H, L, swap(H), swap(L)];
     return {

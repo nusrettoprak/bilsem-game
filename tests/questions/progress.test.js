@@ -89,3 +89,13 @@ test("g1-progress tri/lines/pie: the answer continues the shown change by the sa
     }
   }
 });
+
+test("g1-progress tri D1: only the answer is 'last frame plus one cell'", () => {
+  for (let s = 1; s <= 2000; s++) {
+    const q = gen.make(makeRng(s), 1);
+    if (q.meta.kind !== "tri") continue;
+    const last = q.meta.frames[2].split(",");
+    const plusOne = q.optionKeys.filter((k) => { const c = k.split(","); return c.length === last.length + 1 && last.every((x) => c.includes(x)); });
+    assert.deepEqual(plusOne, [q.optionKeys[q.answer]], `seed ${s}: ${q.optionKeys}`);
+  }
+});
