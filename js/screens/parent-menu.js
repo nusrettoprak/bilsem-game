@@ -1,5 +1,6 @@
 // Gizli ebeveyn menüsü: çark 3 saniye basılı tutulunca açılır.
 import { resetProgress, unlockAll } from "../state.js";
+import { buildReport, MIN_SEEN } from "../report.js";
 
 /** Uzun basma. Erken bırakılırsa iptal olur. Ayırma fonksiyonu döndürür. */
 export function attachLongPress(el, ms, onFire) {
@@ -46,8 +47,37 @@ export function openParentMenu(ctx) {
   const ov = document.createElement("div");
   ov.className = "overlay";
 
+  let view = "menu";
+
+  function reportHtml(st) {
+    const rows = buildReport(st.questionStats);
+    if (!rows.length) return `<p>Henüz çözülmüş soru yok. Birkaç test çözüldükten sonra burada hangi soru tiplerinde zorlandığı görünecek.</p>`;
+    const seen = rows.reduce((n, r) => n + r.seen, 0), correct = rows.reduce((n, r) => n + r.correct, 0);
+    const weak = rows.filter((r) => r.band === "weak").slice(0, 3);
+    const line = (r) => `
+      <div class="rep-row ${r.band}">
+        <div class="rep-name">${r.name}<small>${r.levels.map((l) => `${l.label} ${l.correct}/${l.seen}`).join(" · ")}</small></div>
+        <div class="rep-bar"><span style="width:${r.pct}%"></span></div>
+        <div class="rep-pct">${r.fewData ? "az veri" : `%${r.pct}`}<small>${r.correct}/${r.seen}</small></div>
+      </div>`;
+    return `
+      <div class="row">Toplam: <b>${correct}/${seen}</b> doğru (%${Math.round((100 * correct) / seen)})</div>
+      ${weak.length ? `<div class="row rep-focus">Çalışılması önerilen: <b>${weak.map((r) => r.name).join(", ")}</b></div>` : ""}
+      <div class="rep-list">${rows.map(line).join("")}</div>
+      <p class="rep-note">Kırmızı: %70 altı · Sarı: %70–84 · Yeşil: %85 ve üstü · ${MIN_SEEN}'ten az görülen tipler "az veri".</p>`;
+  }
+
   function draw() {
     const st = ctx.getState();
+    if (view === "report") {
+      ov.innerHTML = `
+      <div class="panel report" role="dialog" aria-label="Rapor">
+        <h3>Soru tiplerine göre rapor</h3>
+        ${reportHtml(st)}
+        <div class="row"><button class="btn green" data-a="back" type="button">Geri</button></div>
+      </div>`;
+      return;
+    }
     ov.innerHTML = `
       <div class="panel" role="dialog" aria-label="Ebeveyn menüsü">
         <h3>Ebeveyn menüsü</h3>
@@ -58,6 +88,7 @@ export function openParentMenu(ctx) {
         <div class="row">Konuşma hızı:
           ${RATES.map(([label, r]) => `<button class="btn small ${st.settings.rate === r ? "active" : "secondary"}" data-a="rate" data-r="${r}" type="button">${label}</button>`).join("")}
         </div>
+        <div class="row"><button class="btn small secondary" data-a="report" type="button">Rapor</button></div>
         <div class="row">
           <button class="btn small secondary" data-a="unlock" type="button">Tüm adaları aç</button>
           <button class="btn small" data-a="reset" type="button">İlerlemeyi sıfırla</button>
@@ -76,7 +107,9 @@ export function openParentMenu(ctx) {
       const rate = Number(b.dataset.r);
       ctx.setState({ ...st, settings: { ...st.settings, rate } });
       ctx.audio.speak("Merhaba küçük korsan!", { rate });
-    } else if (a === "unlock") ctx.setState(unlockAll(st, ctx.levels.length));
+    } else if (a === "report") view = "report";
+    else if (a === "back") view = "menu";
+    else if (a === "unlock") ctx.setState(unlockAll(st, ctx.levels.length));
     else if (a === "reset") {
       if (!window.confirm("Tüm ilerleme silinsin mi?")) return;
       ctx.setState(resetProgress(st));

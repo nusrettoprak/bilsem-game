@@ -503,3 +503,18 @@ button {
   /* Sol alttaki papağana yer kalsın: iki sütun en fazla ~62vw. */
   .options.wide .option, .options.only.wide .option { width: clamp(220px, 31vw, 330px); height: clamp(100px, 15vw, 150px); }
 }
+
+/* Ebeveyn raporu */
+.panel.report { max-height: 90vh; overflow-y: auto; width: min(760px, 94vw); }
+.rep-list { display: flex; flex-direction: column; gap: 8px; }
+.rep-row { display: grid; grid-template-columns: minmax(150px, 1.3fr) 2fr 86px; gap: 12px; align-items: center; font-size: 20px; }
+.rep-name small, .rep-pct small { display: block; font-size: 14px; opacity: .7; }
+.rep-pct { text-align: right; font-weight: 700; }
+.rep-bar { height: 18px; border: 2px solid var(--ink); border-radius: 9px; background: rgba(0,0,0,.06); overflow: hidden; }
+.rep-bar span { display: block; height: 100%; background: #9aa0a6; }
+.rep-row.weak .rep-bar span { background: #d9534f; }
+.rep-row.mid .rep-bar span { background: #e8b63a; }
+.rep-row.good .rep-bar span { background: #4caf50; }
+.rep-row.few { opacity: .6; }
+.rep-focus { background: rgba(217,83,79,.12); border-radius: 10px; padding: 8px 12px; }
+.rep-note { font-size: 15px; opacity: .75; margin: 0; }

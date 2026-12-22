@@ -3,19 +3,10 @@ import { GENERATORS } from "../js/questions/index.js";
 import { icon, ICON_TR, MADE_ICONS } from "../js/icons.js";
 import { levels } from "../data/grade1/index.js";
 import { makeRng } from "../js/engine/rng.js";
+import { TYPE_NAMES, DIFF_LABELS } from "../js/report.js";
 
-const NAMES = {
-  "g1-sequence": "Örüntü", "g1-odd": "Farklı olan", "g1-count": "Sayma",
-  "g1-patch": "Desen tamamlama", "g1-shadow": "Gölge", "g1-transform": "Döndürme",
-  "g1-matrix": "Matris", "g1-memory": "Görsel hafıza", "g1-cubes": "Küpler",
-  "g1-analogy": "Şekil benzeşimi", "g1-analogy-obj": "Nesne ilişkisi", "g1-samerule": "Aynı kural",
-  "g1-steps": "Adım sayma", "g1-position": "Konum",
-  "g1-cipher": "Şifre", "g1-fold": "Kâğıt katlama", "g1-partwhole": "Parça–bütün",
-  "g1-symmetry": "Simetri", "g1-memory-pos": "Konum hafızası",
-  "g1-cubetop": "Küpe yukarıdan bakış", "g1-memory-detail": "Ayrıntı hafızası",
-  "g1-progress": "Değişen örüntü",
-};
-const DIFF = { 1: "kolay", 2: "orta", 3: "zor" };
+const NAMES = TYPE_NAMES;
+const DIFF = DIFF_LABELS;
 
 const visual = (v) => (v?.svg ? v.svg : v?.text !== undefined ? String(v.text) : "");
 const islandOf = (id) => levels.filter((l) => l.pool.some((e) => e.generator.id === id && !e.review)).map((l) => l.name).join(", ");
