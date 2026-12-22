@@ -20,7 +20,8 @@ import symmetry from "./symmetry.js";
 import memoryPos from "./memory-pos.js";
 import cubetop from "./cubetop.js";
 import memoryDetail from "./memory-detail.js";
+import progress from "./progress.js";
 
 export const GENERATORS = Object.fromEntries(
-  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos, cubetop, memoryDetail].map((g) => [g.id, g]),
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos, cubetop, memoryDetail, progress].map((g) => [g.id, g]),
 );
