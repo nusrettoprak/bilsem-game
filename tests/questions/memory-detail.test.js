@@ -65,3 +65,17 @@ test("g1-memory-detail never asks about the boot cuff (too small to see in an op
     assert.ok(!q.meta.switches.includes("cuff"), `D${d} seed ${s}`);
   }
 });
+
+test("g1-memory-detail: the pirate (most details) is the most common character; pictures rarely repeat", () => {
+  for (const d of [1, 2]) {
+    const count = {}, pictures = new Set();
+    for (let s = 1; s <= 400; s++) {
+      const q = gen.make(makeRng(s), d);
+      count[q.meta.name] = (count[q.meta.name] || 0) + 1;
+      pictures.add(q.memory.stimulus.svg + q.optionKeys.slice().sort().join());
+    }
+    assert.ok(count.pirate >= 160, `D${d}: pirate ${count.pirate}/400`);
+    assert.ok(count.cat <= 120, `D${d}: cat ${count.cat}/400`);
+    assert.ok(pictures.size >= 200, `D${d}: only ${pictures.size} different questions`);
+  }
+});

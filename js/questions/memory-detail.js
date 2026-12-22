@@ -2,12 +2,14 @@
 // Seçenekler iki ayrıntının (anahtar) 2×2 birleşimi: her seçenek ikisinden bir, birinden iki ayrıntıda
 // ayrılır, böylece doğru cevap seçenekleri karşılaştırarak bulunamaz.
 // D1: iki ayrıntı da belirgin (bold). D2: en az biri ince ayrıntı (tüy, yumruk, göz bandı…).
-import { CHARACTERS, SWITCHES, isVisible, switchKey, character } from "../characters.js";
+import { SWITCHES, isVisible, switchKey, character } from "../characters.js";
 import { pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
 
 // Seçenek boyunda seçilemeyecek kadar küçük ayrıntılar (çizme konçu, pantolonla neredeyse aynı renk).
 const TOO_SMALL = ["cuff"];
 const other = (rng, values, v) => pick(rng, values.filter((x) => x !== v));
+// Korsanın ayrıntısı en çok olduğu için en sık o çıkar (kedi yalnız 8 farklı pozda; sık çıkarsa sorular tekrarlar).
+const CAST = ["pirate", "pirate", "parrot", "cat"];
 const needs = (name, a, b) => Object.keys(SWITCHES[name][a].requires || {}).includes(b);
 
 const gen = {
@@ -16,10 +18,10 @@ const gen = {
   difficulties: [1, 2],
   make(rng, d) {
     requireDifficulty(gen, d);
+    const name = pick(rng, CAST);
+    const sw = SWITCHES[name];
     for (let tries = 0; ; tries++) {
       if (tries > 500) throw new Error("ayrıntı hafızası sorusu üretilemedi");
-      const name = pick(rng, CHARACTERS);
-      const sw = SWITCHES[name];
       const shown = Object.fromEntries(Object.entries(sw).map(([k, s]) => [k, pick(rng, s.values)]));
       const keys = Object.keys(sw).filter((k) => !TOO_SMALL.includes(k));
       let k1, k2;

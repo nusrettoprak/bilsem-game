@@ -32,7 +32,7 @@ function pickSeeds(gen, d) {
       if (out.includes(seed)) continue;
       let q;
       try { q = gen.make(makeRng(seed), d); } catch { out.push(seed); continue; }
-      const kind = q.meta?.kind;
+      const kind = q.meta?.kind ?? q.meta?.name; // tür ya da karakter
       if (seen.has(look(q)) || (strict && kind && kinds.has(kind))) continue;
       seen.add(look(q)); if (kind) kinds.add(kind); out.push(seed);
     }
