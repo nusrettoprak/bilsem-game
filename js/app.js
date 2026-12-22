@@ -7,8 +7,10 @@ import * as question from "./screens/question.js";
 import * as result from "./screens/result.js";
 import * as map from "./screens/map.js";
 import * as island from "./screens/island.js";
+import * as exam from "./screens/exam.js";
+import * as examResult from "./screens/exam-result.js";
 
-const screens = { start, map, island, question, result };
+const screens = { start, map, island, question, result, exam, "exam-result": examResult };
 const root = document.getElementById("app");
 let state = loadState();
 let cleanup = null;

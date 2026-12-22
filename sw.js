@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "d2f3b6dbe0c2";
+const CACHE_VERSION = "3b8d04e31b4c";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
@@ -102,6 +102,8 @@ const ASSETS = [
   "./js/questions/util.js",
   "./js/report.js",
   "./js/screens/celebrate.js",
+  "./js/screens/exam-result.js",
+  "./js/screens/exam.js",
   "./js/screens/island.js",
   "./js/screens/map.js",
   "./js/screens/parent-menu.js",

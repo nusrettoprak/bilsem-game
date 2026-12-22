@@ -97,6 +97,7 @@ export function render(root, params, ctx) {
       </svg>
       <div class="hud">
         <div class="gold">${coinSvg({ size: 44 })}<span>${state.gold}</span></div>
+        <button class="btn exam-btn" type="button">🧭 Deneme sınavı</button>
         <button class="gear" type="button" aria-label="Ebeveyn menüsü">${gearSvg({ size: 46 })}</button>
       </div>
     </div>`;
@@ -122,6 +123,11 @@ export function render(root, params, ctx) {
       audio.playSfx("tap");
       audio.speak(i < levels.length ? "Bu ada henüz kilitli. Önceki adanın hazinelerini bul!" : "Bu ada yakında açılacak.");
     }
+  });
+
+  el.querySelector(".exam-btn").addEventListener("click", () => {
+    audio.playSfx("tap");
+    ctx.navigate("exam");
   });
 
   const detach = attachLongPress(el.querySelector(".gear"), 3000, () => openParentMenu(ctx));
