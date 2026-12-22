@@ -255,40 +255,22 @@ const DOWN = (x, y) =>
   `<path d="M${x} ${y} L${x} ${y + 22}" stroke="#8b5a2b" stroke-width="5" stroke-linecap="round"/>` +
   `<path d="M${x - 9} ${y + 16} L${x} ${y + 28} L${x + 9} ${y + 16}Z" fill="#8b5a2b"/>`;
 
-/**
- * Şifre: üstte anahtar (her sütunda şekil ↓ resim; resim null ise "?"), isteğe bağlı çözülmüş örnek
- * ("şekiller = resimler"), altta çözülecek şekiller ve "?" kutusu.
- * pairs = [[şekilSvg, resimSvg|null], ...]; code = [şekilSvg, ...]; example = { code: [...], icons: [...] }.
- */
-export function cipherStem(pairs, code, example = null) {
+/** Şifre: üstte anahtar (her sütunda şekil ↓ resim), altta çözülecek şekiller ve "?" kutusu. */
+export function cipherStem(pairs, code) {
   const cell = 80, colW = 110, keyH = cell + 40 + cell, gap = 30, step = cell + 10, eqW = 44;
-  const keyW = pairs.length * colW;
-  const exW = example ? example.code.length * step - 10 + eqW + example.icons.length * step - 10 + 32 : 0;
-  const W = Math.max(keyW, exW);
-  const kx = (W - keyW) / 2;
-  const EQ = (x, y) => `<text x="${x + eqW / 2}" y="${y + cell / 2 + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">=</text>`;
-  let s = `<rect x="${kx}" y="0" width="${keyW}" height="${keyH + 20}" rx="16" fill="#fff8e1" stroke="#c9a46a" stroke-width="3"/>`;
+  const W = pairs.length * colW;
+  let s = `<rect x="0" y="0" width="${W}" height="${keyH + 20}" rx="16" fill="#fff8e1" stroke="#c9a46a" stroke-width="3"/>`;
   pairs.forEach(([a, b], i) => {
-    const x = kx + i * colW + (colW - cell) / 2;
-    s += place(a, x, 8, cell, cell) + DOWN(kx + i * colW + colW / 2, cell + 12) + (b ? place(b, x, cell + 48, cell, cell) : QMARK(x, cell + 48, cell));
+    const x = i * colW + (colW - cell) / 2;
+    s += place(a, x, 8, cell, cell) + DOWN(i * colW + colW / 2, cell + 12) + place(b, x, cell + 48, cell, cell);
   });
-  let y = keyH + 20 + gap;
-  if (example) {
-    // Çözülmüş örnek: açık yeşil kutuda "şekiller = resimler".
-    const ex0 = (W - exW) / 2;
-    s += `<rect x="${ex0}" y="${y - 10}" width="${exW}" height="${cell + 20}" rx="14" fill="#eaf7e4" stroke="#7cb76a" stroke-width="3"/>`;
-    let x = ex0 + 16;
-    example.code.forEach((c) => { s += place(c, x, y, cell, cell); x += step; });
-    s += EQ(x - 10, y); x += eqW - 10;
-    example.icons.forEach((c) => { s += place(c, x, y, cell, cell); x += step; });
-    y += cell + 20 + gap;
-  }
+  const y = keyH + 20 + gap;
   // Şekiller yan yana, sonra "=" ve tek "?" kutusu.
   const rowW = code.length * step - 10 + eqW + cell;
   const x0 = (W - rowW) / 2;
   code.forEach((c, i) => (s += place(c, x0 + i * step, y, cell, cell)));
   const xe = x0 + code.length * step - 10;
-  s += EQ(xe, y) + QMARK(xe + eqW, y, cell);
+  s += `<text x="${xe + eqW / 2}" y="${y + cell / 2 + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">=</text>` + QMARK(xe + eqW, y, cell);
   return wrap(s, W, y + cell);
 }
 

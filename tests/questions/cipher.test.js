@@ -24,35 +24,10 @@ test("g1-cipher D1: a 3-shape code; options are rows of key icons, one decodes i
   }
 });
 
-import { MADE_ICONS } from "../../js/icons.js";
-
-test("g1-cipher D2: one key pair is hidden and must be worked out from a solved example", () => {
-  let usesMade = 0;
-  for (let s = 1; s <= 400; s++) {
-    const q = gen.make(makeRng(s), 2);
-    const { key, hidden, example, code } = q.meta;
-    const iconOf = (sh) => key.find((p) => p.shape === sh).icon;
-    assert.equal(q.prompt, "Örneğe bak. Bu şifre hangi resimlere karşılık gelir?");
-    assert.equal(q.optionShape, "wide");
-    assert.equal(key.length, 4);
-    assert.equal(new Set(key.map((p) => p.icon)).size, 4);
-    assert.ok(key.some((p) => p.shape === hidden));
-    assert.equal(example.length, 3);
-    assert.equal(code.length, 3);
-    assert.ok(example.includes(hidden) && code.includes(hidden), "hidden shape must be in the example and the code");
-    assert.notEqual(example.join("|"), code.join("|"));
-    // Görünen her resim (anahtar + örnek) dışında bir resim seçeneklerde yok.
-    const visible = new Set([...key.filter((p) => p.shape !== hidden).map((p) => p.icon), ...example.map(iconOf)]);
-    const rows = q.optionKeys.map((k) => k.split("|"));
-    for (const r of rows) for (const x of r) assert.ok(visible.has(x), `${x} is shown nowhere`);
-    const decoded = code.map(iconOf).join("|");
-    assert.equal(q.optionKeys[q.answer], decoded);
-    assert.equal(new Set(q.optionKeys).size, 4);
-    assert.ok(answerBlendsIn(rows, q.answer), `seed ${s}: answer stands out`);
-    // Çıkarım gerekli: bir yanlış seçenek doğru cevaptan yalnız gizli şeklin yerinde ayrılır.
-    const at = code.indexOf(hidden);
-    assert.ok(rows.some((r, i) => i !== q.answer && r[at] !== iconOf(hidden) && r.every((x, j) => j === at || x === rows[q.answer][j])));
-    if (key.some((p) => MADE_ICONS.includes(p.icon))) usesMade++;
-  }
-  assert.ok(usesMade > 40, `new icons used in only ${usesMade}/400`);
+import { createHash } from "node:crypto";
+test("g1-cipher has only the easy level; D1 output unchanged", () => {
+  assert.deepEqual(gen.difficulties, [1]);
+  const h = createHash("sha1");
+  for (let s = 1; s <= 200; s++) h.update(JSON.stringify(gen.make(makeRng(s), 1)));
+  assert.equal(h.digest("hex"), "7ab4c15133a6419d9e14a54b102bb9c3edf4cd22");
 });

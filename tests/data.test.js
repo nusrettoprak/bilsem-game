@@ -99,7 +99,7 @@ test("island 5 (Fener Burnu) brings the new types, all registered", () => {
   assert.equal(l5.id, "g1-l5");
   const fresh = (t) => l5.pool.filter((e) => !e.review && (!e.tests || e.tests.includes(t))).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
   assert.deepEqual(fresh(0), ["g1-analogy-obj@2", "g1-cipher@1", "g1-fold@1", "g1-matrix@2", "g1-partwhole@1", "g1-symmetry@1"]);
-  assert.deepEqual(fresh(2), ["g1-cipher@2", "g1-fold@2", "g1-matrix@2", "g1-memory-pos@1", "g1-partwhole@2", "g1-symmetry@2"]);
+  assert.deepEqual(fresh(2), ["g1-fold@2", "g1-matrix@2", "g1-memory-pos@1", "g1-partwhole@2", "g1-symmetry@2"]);
   for (const id of ["g1-cipher", "g1-fold", "g1-partwhole", "g1-symmetry", "g1-memory-pos"]) assert.ok(GENERATORS[id], id);
 });
 

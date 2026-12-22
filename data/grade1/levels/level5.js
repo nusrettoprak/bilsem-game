@@ -3,7 +3,7 @@
 import { GENERATORS as G } from "../../../js/questions/index.js";
 
 const early = [["g1-matrix", 2], ["g1-cipher", 1], ["g1-fold", 1], ["g1-partwhole", 1], ["g1-symmetry", 1], ["g1-analogy-obj", 2]];
-const late = [["g1-matrix", 2], ["g1-cipher", 2], ["g1-fold", 2], ["g1-partwhole", 2], ["g1-symmetry", 2], ["g1-memory-pos", 1]];
+const late = [["g1-matrix", 2], ["g1-fold", 2], ["g1-partwhole", 2], ["g1-symmetry", 2], ["g1-memory-pos", 1]];
 const review = [
   ["g1-sequence", 2], ["g1-shadow", 2], ["g1-cubes", 2], ["g1-memory", 2], ["g1-transform", 1],
   ["g1-patch", 1], ["g1-count", 1], ["g1-steps", 1], ["g1-samerule", 1],
