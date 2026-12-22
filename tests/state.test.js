@@ -5,6 +5,7 @@ import {
   createInitialState, loadState, saveState,
   isLevelUnlocked, isTestUnlocked, isLevelComplete,
   recordTestResult, resetProgress, unlockAll,
+  recordExamResult, EXAM_HISTORY_MAX,
 } from "../js/state.js";
 
 function fakeStorage(initial = {}) {
@@ -134,4 +135,43 @@ test("resetProgress keeps settings", () => {
 
 test("unlockAll sets unlockedLevel to levelCount-1", () => {
   assert.equal(unlockAll(createInitialState(), 2).unlockedLevel, 1);
+});
+
+const exam = (n, blank = 0) => Array.from({ length: 30 }, (_, i) => ({
+  statKey: i % 2 ? "g1-odd@1" : "g1-cubes@3", correct: i < n, blank: i >= 30 - blank,
+}));
+
+test("exam: adds to question stats, gold and history", () => {
+  const s0 = { ...createInitialState(), gold: 5, questionStats: { "g1-odd@1": { seen: 2, correct: 1 } } };
+  const r = recordExamResult(s0, { results: exam(20, 4), durationMs: 600000, date: "2026-12-23T10:00:00.000Z" });
+  assert.equal(r.correctCount, 20);
+  assert.equal(r.blankCount, 4);
+  assert.equal(r.goldEarned, 20);
+  assert.equal(r.state.gold, 25);
+  assert.deepEqual(r.state.questionStats["g1-odd@1"], { seen: 17, correct: 11 });
+  assert.deepEqual(r.state.questionStats["g1-cubes@3"], { seen: 15, correct: 10 });
+  assert.deepEqual(r.state.examHistory, [{
+    date: "2026-12-23T10:00:00.000Z", total: 30, correct: 20, blank: 4, ms: 600000,
+    stats: { "g1-cubes@3": { seen: 15, correct: 10 }, "g1-odd@1": { seen: 15, correct: 10 } },
+  }]);
+  assert.deepEqual(s0.examHistory, [], "input not mutated");
+});
+
+test("exam: history keeps only the last EXAM_HISTORY_MAX exams", () => {
+  let s = createInitialState();
+  for (let k = 0; k < EXAM_HISTORY_MAX + 2; k++) s = recordExamResult(s, { results: exam(k), durationMs: 1, date: `d${k}` }).state;
+  assert.equal(s.examHistory.length, EXAM_HISTORY_MAX);
+  assert.equal(s.examHistory[0].date, "d2");
+  assert.equal(s.examHistory.at(-1).date, `d${EXAM_HISTORY_MAX + 1}`);
+});
+
+test("exam: old or broken saves get an empty history; reset clears it", () => {
+  const st = fakeStorage();
+  const old = createInitialState(); delete old.examHistory;
+  st.setItem(STORAGE_KEY, JSON.stringify(old));
+  assert.deepEqual(loadState(st).examHistory, []);
+  st.setItem(STORAGE_KEY, JSON.stringify({ ...createInitialState(), examHistory: "bozuk" }));
+  assert.deepEqual(loadState(st).examHistory, []);
+  const s = recordExamResult(createInitialState(), { results: exam(3), durationMs: 1, date: "x" }).state;
+  assert.deepEqual(resetProgress(s).examHistory, []);
 });

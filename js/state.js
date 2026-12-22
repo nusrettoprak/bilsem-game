@@ -4,6 +4,7 @@ export const STORAGE_KEY = "bilgi-korsani:v1";
 export const STATE_VERSION = 1;
 export const PASS_THRESHOLD = 8;
 export const TESTS_PER_LEVEL = 4;
+export const EXAM_HISTORY_MAX = 10;
 
 export function createInitialState() {
   return {
@@ -13,6 +14,7 @@ export function createInitialState() {
     passedTests: {},
     gold: 0,
     questionStats: {},
+    examHistory: [],
     settings: { sound: true, rate: 0.9 },
   };
 }
@@ -30,6 +32,7 @@ export function loadState(storage = globalThis.localStorage) {
       ...data,
       passedTests: { ...(data.passedTests || {}) },
       questionStats: { ...(data.questionStats || {}) },
+      examHistory: Array.isArray(data.examHistory) ? data.examHistory.slice(-EXAM_HISTORY_MAX) : [],
       settings: { ...base.settings, ...(data.settings || {}) },
     };
   } catch {
@@ -66,16 +69,31 @@ export function isLevelComplete(state, levelId) {
   return true;
 }
 
+function addStats(base, results) {
+  const out = { ...base };
+  for (const r of results) {
+    const prev = out[r.statKey] || { seen: 0, correct: 0 };
+    out[r.statKey] = { seen: prev.seen + 1, correct: prev.correct + (r.correct ? 1 : 0) };
+  }
+  return out;
+}
+
+/** Deneme sınavı sonucu: istatistik + altın (doğru sayısı) + geçmiş (son EXAM_HISTORY_MAX). */
+export function recordExamResult(state, { results, durationMs, date }) {
+  const correctCount = results.filter((r) => r.correct).length;
+  const blankCount = results.filter((r) => r.blank).length;
+  const entry = { date, total: results.length, correct: correctCount, blank: blankCount, ms: durationMs, stats: addStats({}, results) };
+  const examHistory = [...(state.examHistory || []), entry].slice(-EXAM_HISTORY_MAX);
+  const next = { ...state, questionStats: addStats(state.questionStats, results), gold: state.gold + correctCount, examHistory };
+  return { state: next, goldEarned: correctCount, correctCount, blankCount };
+}
+
 export function recordTestResult(state, { levelId, levelIndex, testIndex, results }) {
   const correctCount = results.filter((r) => r.correct).length;
   const passed = correctCount >= PASS_THRESHOLD;
   const goldEarned = passed ? correctCount : 0;
 
-  const questionStats = { ...state.questionStats };
-  for (const r of results) {
-    const prev = questionStats[r.statKey] || { seen: 0, correct: 0 };
-    questionStats[r.statKey] = { seen: prev.seen + 1, correct: prev.correct + (r.correct ? 1 : 0) };
-  }
+  const questionStats = addStats(state.questionStats, results);
 
   const wasComplete = isLevelComplete(state, levelId);
   const prevList = passedList(state, levelId);
