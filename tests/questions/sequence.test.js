@@ -66,7 +66,7 @@ test("g1-sequence D2: dice growth has enough variety not to be memorised", () =>
 const qm = (svg) => (svg.match(/>\?</g) || []).length;
 const cls = (seq, p) => seq.every((v, i) => i < p || v === seq[i - p]);
 
-test("g1-sequence D1: about half are 'find the missing picture' rows of 7 with the gap anywhere", () => {
+test("g1-sequence D1: about half are 'find the missing picture' rows of 7-8 with the gap almost anywhere", () => {
   let missing = 0;
   const gaps = new Set();
   for (let s = 1; s <= 400; s++) {
@@ -74,7 +74,7 @@ test("g1-sequence D1: about half are 'find the missing picture' rows of 7 with t
     if (q.meta.kind !== "missing") continue;
     missing++;
     const { seq, gaps: g } = q.meta;
-    assert.equal(seq.length, 7);
+    assert.ok(seq.length === 7 || seq.length === 8);
     assert.equal(g.length, 1);
     gaps.add(g[0]);
     seq.forEach((k) => assert.match(k, /^icon\|/));
@@ -85,7 +85,8 @@ test("g1-sequence D1: about half are 'find the missing picture' rows of 7 with t
     assert.equal(q.optionKeys[q.answer], seq[g[0]]);
   }
   assert.ok(missing > 140 && missing < 260, `missing ${missing}`);
-  assert.equal(gaps.size, 7);
+  // 5. konum hiç olamaz: orada cevap hep tek başına en az görünen resim olurdu (sayma kestirmesi).
+  assert.deepEqual([...gaps].sort(), [0, 1, 2, 3, 4, 6, 7]);
 });
 
 test("g1-sequence D3: AAB/ABB/ABCC picture rows of 8; gap at the start or two gaps side by side", () => {
@@ -115,4 +116,46 @@ test("g1-sequence D3: AAB/ABB/ABCC picture rows of 8; gap at the start or two ga
     }
   }
   assert.deepEqual([...kinds].sort(), ["start", "two"]);
+});
+
+// Bağımsız denetim: iki tam turu gösteren her dönem (p ≤ uzunluk/2) aynı doldurmayı vermeli.
+function fillsFor(seq, gaps) {
+  const fills = new Set();
+  for (let p = 1; p <= seq.length / 2; p++) {
+    const val = new Map();
+    let ok = true;
+    seq.forEach((v, i) => {
+      if (gaps.includes(i)) return;
+      if (val.has(i % p) && val.get(i % p) !== v) ok = false;
+      val.set(i % p, v);
+    });
+    if (ok && gaps.every((g) => val.has(g % p))) fills.add(gaps.map((g) => val.get(g % p)).join("+"));
+  }
+  return fills;
+}
+
+test("g1-sequence missing rows have exactly one fill for every period that repeats twice", () => {
+  for (const d of [1, 3]) for (let s = 1; s <= 3000; s++) {
+    const q = gen.make(makeRng(s), d);
+    if (q.meta.kind !== "missing") continue;
+    const f = fillsFor(q.meta.seq, q.meta.gaps);
+    assert.equal(f.size, 1, `D${d} seed ${s}: ${[...f].join(" | ")}`);
+  }
+});
+
+test("g1-sequence D1 missing rows: counting pictures (rarest or most common) is no better than guessing", () => {
+  let rare = 0, common = 0, chance = 0, n = 0;
+  for (let s = 1; s <= 3000; s++) {
+    const q = gen.make(makeRng(s), 1);
+    if (q.meta.kind !== "missing") continue;
+    n++;
+    const { seq, gaps } = q.meta;
+    const items = [...new Set(seq)];
+    const cnt = items.map((k) => seq.filter((v, i) => v === k && !gaps.includes(i)).length);
+    const right = items.indexOf(seq[gaps[0]]);
+    const pickBy = (f) => { const b = f(...cnt); const top = cnt.map((c, i) => (c === b ? i : -1)).filter((i) => i >= 0); return top.includes(right) ? 1 / top.length : 0; };
+    rare += pickBy(Math.min); common += pickBy(Math.max); chance += 1 / items.length;
+  }
+  assert.ok(rare / n <= chance / n + 0.1, `rarest wins ${(100 * rare / n).toFixed(1)}% vs chance ${(100 * chance / n).toFixed(1)}%`);
+  assert.ok(common / n <= chance / n + 0.1, `most common wins ${(100 * common / n).toFixed(1)}%`);
 });

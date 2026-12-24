@@ -26,8 +26,8 @@ const iconKey = (n) => `icon|${n}`;
 const svgOf = (key) => (key.startsWith("dots|") ? dotTile(key) : key.startsWith("icon|") ? icon(key.slice(5)) : itemSvg(key));
 
 // "Eksik olanı bul": tam sıra + boşluk indeksleri.
-function missingRow(rng, cycleNames, len, gaps) {
-  const seq = Array.from({ length: len }, (_, i) => iconKey(cycleNames[i % cycleNames.length]));
+function missingRow(rng, cycleNames, len, gaps, offset = 0) {
+  const seq = Array.from({ length: len }, (_, i) => iconKey(cycleNames[(i + offset) % cycleNames.length]));
   const items = [...new Set(seq)];
   const others = () => iconKey(pick(rng, ICON_NAMES.filter((n) => !cycleNames.includes(n))));
   if (gaps.length === 1) {
@@ -48,9 +48,20 @@ function missingRow(rng, cycleNames, len, gaps) {
   };
 }
 
+// Kolay: 7–8 resim, tekrarın herhangi bir yerinden başlar. Cevabın tek başına "en az görünen resim"
+// olduğu satırlar yeniden çekilir; böylece resimleri saymak tahminden belirgin biçimde iyi sonuç vermez.
 function missingEasy(rng) {
-  const period = rng() < 0.5 ? 2 : 3;
-  return { ...missingRow(rng, sample(rng, ICON_NAMES, period), 7, [int(rng, 0, 6)]), cycle: period === 2 ? "AB" : "ABC" };
+  for (;;) {
+    const period = rng() < 0.5 ? 2 : 3;
+    const len = int(rng, 7, 8);
+    const r = missingRow(rng, sample(rng, ICON_NAMES, period), len, [int(rng, 0, len - 1)], int(rng, 0, period - 1));
+    const items = [...new Set(r.seq)];
+    const cnt = items.map((k) => r.seq.filter((v, i) => v === k && i !== r.gaps[0]).length);
+    const a = items.indexOf(r.seq[r.gaps[0]]);
+    const uniqueRarest = cnt.every((c, i) => i === a || c > cnt[a]);
+    if (uniqueRarest) continue;
+    return { ...r, cycle: period === 2 ? "AB" : "ABC" };
+  }
 }
 
 function missingHard(rng) {
@@ -64,7 +75,9 @@ function missingHard(rng) {
 }
 
 function missingQuestion(rng, d) {
-  const r = d === 1 ? missingEasy(rng) : missingHard(rng);
+  let r;
+  do r = d === 1 ? missingEasy(rng) : missingHard(rng);
+  while (fillGaps(r.seq.map((v, i) => (r.gaps.includes(i) ? null : v)), r.gaps) === null);
   const cells = r.seq.map((k, i) => (r.gaps.includes(i) ? null : svgOf(k)));
   return {
     prompt: r.gaps.length > 1 ? "Soru işaretlerinin yerine hangileri gelmeli?" : "Soru işaretinin yerine hangisi gelmeli?",
@@ -76,8 +89,9 @@ function missingQuestion(rng, d) {
   };
 }
 
-// Bilinen öğelerle tutarlı en kısa dönemle boşlukları doldurur.
+// İki tam turu gösteren (p ≤ uzunluk/2) bütün dönemlerle boşlukları doldurur; hepsi aynı sonucu vermezse null (belirsiz).
 function fillGaps(seq, gaps) {
+  let fill = null;
   for (let p = 1; p <= seq.length / 2; p++) {
     const val = new Map();
     let ok = true;
@@ -87,9 +101,12 @@ function fillGaps(seq, gaps) {
       if (val.has(c) && val.get(c) !== v) ok = false;
       val.set(c, v);
     });
-    if (ok && gaps.every((g) => val.has(g % p))) return gaps.map((g) => val.get(g % p));
+    if (!ok || !gaps.every((g) => val.has(g % p))) continue;
+    const f = gaps.map((g) => val.get(g % p)).join("+");
+    if (fill !== null && fill !== f) return null;
+    fill = f;
   }
-  return null;
+  return fill;
 }
 
 function easy(rng) {
@@ -157,7 +174,7 @@ const gen = {
     if (q.meta.kind === "missing") {
       // Boşluklar oracle'a görünmez: yalnız bilinen öğelerden çözülür.
       const fill = fillGaps(q.meta.seq.map((v, i) => (q.meta.gaps.includes(i) ? null : v)), q.meta.gaps);
-      return fill ? uniqueIndex(q.optionKeys, fill.join("+")) : -1;
+      return fill ? uniqueIndex(q.optionKeys, fill) : -1;
     }
     const s = q.meta.shown;
     if (q.meta.grow) {
