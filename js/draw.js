@@ -446,3 +446,29 @@ export function slotRow(n, asked, { cell = 100, gap = 16 } = {}) {
 export function digit(n, { color = "#3a2a1c" } = {}) {
   return `<svg ${NS} viewBox="0 0 100 100" width="80" height="80"><text x="50" y="76" text-anchor="middle" font-size="78" font-weight="900" fill="${color}" font-family="system-ui, sans-serif">${n}</text></svg>`;
 }
+
+// --- Yapboz: parçalar ve bütünler aynı kare boyutunda çizilir (ölçek ipucu vermesin). ---
+const PZ = 30;
+/** Kareler (x,y) 4×4'lük sabit bir kutunun ortasında. */
+export function pieceBox(cells, color, { frame = 4 } = {}) {
+  const fill = COLORS[color] || color;
+  const minX = Math.min(...cells.map((c) => c[0])), minY = Math.min(...cells.map((c) => c[1]));
+  const w = Math.max(...cells.map((c) => c[0])) - minX + 1, h = Math.max(...cells.map((c) => c[1])) - minY + 1;
+  const side = frame * PZ + 8, ox = (side - w * PZ) / 2, oy = (side - h * PZ) / 2;
+  const rects = cells.map(([x, y]) =>
+    `<rect x="${ox + (x - minX) * PZ}" y="${oy + (y - minY) * PZ}" width="${PZ}" height="${PZ}" fill="${fill}" ${STROKE}/>`).join("");
+  return wrap(rects, side, side);
+}
+
+/** Yapboz sorusu: parça + parça = ? */
+export function puzzleStem(a, b) {
+  const box = 4 * PZ + 8, sign = 50, cell = box;
+  const txt = (x, t) => `<text x="${x + sign / 2}" y="${box / 2 + 14}" text-anchor="middle" font-size="40" font-weight="800" fill="#8b5a2b" font-family="system-ui, sans-serif">${t}</text>`;
+  let x = 0, s = "";
+  s += place(pieceBox(a, "blue"), x, 0, box, box); x += box;
+  s += txt(x, "+"); x += sign;
+  s += place(pieceBox(b, "orange"), x, 0, box, box); x += box;
+  s += txt(x, "="); x += sign;
+  s += QMARK(x, 0, cell); x += cell;
+  return wrap(s, x, box);
+}

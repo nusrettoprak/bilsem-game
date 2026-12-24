@@ -23,7 +23,8 @@ import memoryDetail from "./memory-detail.js";
 import progress from "./progress.js";
 import memoryOrder from "./memory-order.js";
 import cipherNum from "./cipher-num.js";
+import puzzle from "./puzzle.js";
 
 export const GENERATORS = Object.fromEntries(
-  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos, cubetop, memoryDetail, progress, memoryOrder, cipherNum].map((g) => [g.id, g]),
+  [sequence, odd, count, patch, shadow, transform, matrix, memory, cubes, analogy, analogyObj, samerule, steps, position, cipher, fold, partwhole, symmetry, memoryPos, cubetop, memoryDetail, progress, memoryOrder, cipherNum, puzzle].map((g) => [g.id, g]),
 );
