@@ -427,3 +427,17 @@ export function mirrorStem(svg) {
     2 * s + gap, s,
   );
 }
+
+/** Sıra hafızası: n boş çerçeve, altında 1..n; `asked` indekslerinde "?" kutusu. */
+export function slotRow(n, asked, { cell = 100, gap = 16 } = {}) {
+  const w = n * cell + (n - 1) * gap, h = cell + 40;
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const x = i * (cell + gap);
+    s += asked.includes(i)
+      ? QMARK(x, 0, cell)
+      : `<rect x="${x + 6}" y="6" width="${cell - 12}" height="${cell - 12}" rx="12" fill="#fffdf5" stroke="#c9b48a" stroke-width="3"/>`;
+    s += `<text x="${x + cell / 2}" y="${cell + 32}" text-anchor="middle" font-size="28" font-weight="800" fill="${asked.includes(i) ? "#8b5a2b" : "#9b8a6a"}" font-family="system-ui, sans-serif">${i + 1}</text>`;
+  }
+  return wrap(s, w, h);
+}
