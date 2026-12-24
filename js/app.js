@@ -9,8 +9,9 @@ import * as map from "./screens/map.js";
 import * as island from "./screens/island.js";
 import * as exam from "./screens/exam.js";
 import * as examResult from "./screens/exam-result.js";
+import * as shipyard from "./screens/shipyard.js";
 
-const screens = { start, map, island, question, result, exam, "exam-result": examResult };
+const screens = { start, map, island, question, result, exam, "exam-result": examResult, shipyard };
 const root = document.getElementById("app");
 let state = loadState();
 let cleanup = null;

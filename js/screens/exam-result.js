@@ -1,4 +1,6 @@
 // Deneme sınavı sonucu: puan ve altın; puandan bağımsız kutlama.
+import { EXAM_GOLD_MIN } from "../state.js";
+
 const ART = (n) => `assets/art/${n}.webp`;
 
 export function render(root, params, ctx) {
@@ -16,10 +18,14 @@ export function render(root, params, ctx) {
     <div class="stage"><div class="glow on"></div><img class="chest-img open" src="${ART("chest-open")}" alt=""></div>
     <div class="score">${total} sorudan ${correct} doğru</div>
     <div class="earned"><img class="coin-icon" src="${ART("coin")}" alt="" width="44" height="44">+${goldEarned}</div>
+    ${goldEarned > 0 ? "" : `<div class="gold-rule">Altın için en az ${EXAM_GOLD_MIN} doğru gerekiyor. Bir dahaki sefere!</div>`}
     <div class="buttons"><button class="btn green" data-go="map" type="button">Haritaya dön 🗺️</button></div>`;
   root.appendChild(el);
   audio.playSfx("treasure");
-  audio.speak(`Aferin, sınavı bitirdin! ${total} sorudan ${correct} doğru yaptın.`);
+  audio.speak(
+    `Aferin, sınavı bitirdin! ${total} sorudan ${correct} doğru yaptın.` +
+      (goldEarned > 0 ? "" : ` Altın kazanmak için en az ${EXAM_GOLD_MIN} doğru gerekiyor.`),
+  );
   el.querySelector("[data-go]").addEventListener("click", () => {
     audio.playSfx("tap");
     ctx.navigate("map");
