@@ -13,8 +13,8 @@ test("map has 8 slots with names and coordinates inside 1600x900", () => {
   for (const p of mapSlots) assert.ok(p.x > 0 && p.x < 1600 && p.y > 0 && p.y < 900);
 });
 
-test("ships islands 1-7 with ids and names", () => {
-  assert.equal(levels.length, 7);
+test("ships islands 1-8 with ids and names", () => {
+  assert.equal(levels.length, 8);
   levels.forEach((l, i) => {
     assert.equal(l.id, `g1-l${i + 1}`);
     assert.equal(l.name, slotNames[i]);
@@ -41,10 +41,13 @@ test("every island builds 10 valid questions", () => {
   }
 });
 
-test("islands 2+ mix in 20-30% review of earlier types in every test", () => {
+// 8. ada (sınav provası) bu kuraldan muaf: hepsi tekrar; ayrı testi aşağıda.
+const LEARNING = levels.filter((l) => l.id !== "g1-l8");
+
+test("islands 2-7 mix in 20-30% review of earlier types in every test", () => {
   const at = (e) => `${e.generator.id}@${e.difficulty}`;
   const inTest = (e, t) => !e.tests || e.tests.includes(t);
-  for (const l of levels.slice(1)) {
+  for (const l of LEARNING.slice(1)) {
     const before = levels.slice(0, levels.indexOf(l)).flatMap((x) => x.pool.filter((e) => !e.review));
     const earlierIds = new Set(before.map((e) => e.generator.id));
     const earlierAt = new Set(before.map(at));
@@ -67,8 +70,8 @@ test("every registered generator appears in some island", () => {
   for (const id of Object.keys(GENERATORS)) assert.ok(used.has(id), id);
 });
 
-test("islands 2+ actually deliver 20-30% review questions on average", () => {
-  for (const l of levels.slice(1)) {
+test("islands 2-7 actually deliver 20-30% review questions on average", () => {
+  for (const l of LEARNING.slice(1)) {
     const reviewIds = new Set(l.pool.filter((e) => e.review).map((e) => `${e.generator.id}@${e.difficulty}`));
     let n = 0;
     for (let s = 1; s <= 300; s++) n += buildTest(l, {}, { rng: makeRng(s) }).filter((q) => reviewIds.has(q.statKey)).length;
@@ -155,4 +158,35 @@ test("a save that finished island 6 sees island 7 open", async () => {
   const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
   for (let l = 0; l < 6; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
   assert.equal(isLevelUnlocked(st, 6), true);
+});
+
+test("island 8 (Altın Hazine Adası) is the timed exam rehearsal: every type at its hardest, plus line tracing", async () => {
+  const { examEntries } = await import("../js/engine/exam-builder.js");
+  const l8 = levels[7];
+  assert.equal(l8.id, "g1-l8");
+  assert.equal(l8.name, "Altın Hazine Adası");
+  assert.equal(l8.secondsPerQuestion, 45);
+  const hardest = examEntries(levels.slice(0, 7), 6).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
+  const review = l8.pool.filter((e) => e.review);
+  assert.deepEqual(review.map((e) => `${e.generator.id}@${e.difficulty}`).sort(), hardest);
+  const fresh = (t) => l8.pool.filter((e) => !e.review && (!e.tests || e.tests.includes(t))).map((e) => `${e.generator.id}@${e.difficulty}`);
+  assert.deepEqual(fresh(0), ["g1-lines@1"]);
+  assert.deepEqual(fresh(1), ["g1-lines@1"]);
+  assert.deepEqual(fresh(2), ["g1-lines@2"]);
+  assert.deepEqual(fresh(3), ["g1-lines@2"]);
+  // Her testte ortalama yaklaşık 2 çizgi sorusu.
+  for (const t of [0, 1, 2, 3]) {
+    let n = 0;
+    for (let s = 1; s <= 200; s++) n += buildTest(l8, {}, { rng: makeRng(s), testIndex: t }).filter((q) => q.statKey.startsWith("g1-lines@")).length;
+    assert.ok(n / 200 >= 1.5 && n / 200 <= 2.5, `test ${t}: ${n / 200}`);
+  }
+  for (const l of levels.slice(0, 7)) assert.equal(l.secondsPerQuestion, undefined, `${l.id} has no timer`);
+});
+
+test("a save that finished island 7 sees island 8 open", async () => {
+  const { createInitialState, recordTestResult, isLevelUnlocked } = await import("../js/state.js");
+  let st = createInitialState();
+  const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
+  for (let l = 0; l < 7; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
+  assert.equal(isLevelUnlocked(st, 7), true);
 });

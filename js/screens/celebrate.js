@@ -5,19 +5,29 @@ import { createSequence, confetti, prefersReducedMotion, createTapGate } from ".
 
 const GEMS = 5;
 const TOTAL_MS = 5000;
+const FINAL_MS = 7000; // son kutlama biraz daha uzun
 
-export function celebrate(root, { islandName, audio, onDone }) {
+/** Kutlama yazıları. final: son ada (bütün hazineler bulundu). */
+export function celebrationText({ islandName, final }) {
+  return final
+    ? { title: "Bütün hazineleri buldun!", name: islandName, line: `İnanılmaz! Bütün hazineleri buldun! Sen gerçek bir Bilgi Korsanısın!` }
+    : { title: "Hazine Sandığı", name: islandName, line: `Harika! ${islandName} tamamlandı! Yeni adaya yelken açıyoruz!` };
+}
+
+export function celebrate(root, { islandName, audio, onDone, final = false }) {
+  const text = celebrationText({ islandName, final });
   const el = document.createElement("div");
-  el.className = "celebrate";
+  el.className = final ? "celebrate final" : "celebrate";
   const gems = Array.from({ length: GEMS }, (_, i) => `<img class="gem" style="--i:${i}" src="assets/art/gem.webp" alt="">`).join("");
   el.innerHTML = `
     <canvas class="confetti"></canvas>
     <div class="banner">
       <div class="gems">${gems}</div>
-      <div class="banner-title">Hazine Sandığı</div>
+      <div class="banner-title"></div>
       <div class="banner-name"></div>
     </div>`;
-  el.querySelector(".banner-name").textContent = islandName;
+  el.querySelector(".banner-title").textContent = text.title;
+  el.querySelector(".banner-name").textContent = text.name;
   root.appendChild(el);
 
   const reduced = prefersReducedMotion();
@@ -38,10 +48,10 @@ export function celebrate(root, { islandName, audio, onDone }) {
         at: 500,
         run: () => {
           audio.playSfx("whoosh");
-          mascot.say(`Harika! ${islandName} tamamlandı! Yeni adaya yelken açıyoruz!`);
+          mascot.say(text.line);
         },
       },
-      { at: TOTAL_MS, run: () => {} },
+      { at: final ? FINAL_MS : TOTAL_MS, run: () => {} },
     ],
     { end: () => { stopConfetti(); onDone(); } },
   );

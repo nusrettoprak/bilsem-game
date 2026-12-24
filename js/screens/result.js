@@ -139,6 +139,7 @@ export function render(root, params, ctx) {
       celebrateTimer = setTimeout(() => {
         stopCelebration = celebrate(el, {
           islandName: level.name,
+          final: levelIndex === ctx.levels.length - 1,
           audio,
           onDone: () => ctx.navigate("map", { sailFrom: levelIndex }),
         });
