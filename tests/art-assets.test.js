@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { listAssets } from "../tools/sw-version.mjs";
+import { SHIPS, shipSrc } from "../js/ships.js";
 
 const root = path.resolve(import.meta.dirname, "..");
 const ART = path.join(root, "assets/art");
@@ -80,5 +81,15 @@ test("scenes and backgrounds are opaque WebPs at most 1600 wide", () => {
     const i = webpInfo(file(n));
     assert.equal(i.alpha, false, `${n} should be opaque`);
     assert.ok(i.w <= 1600 && i.w >= 1000 && i.h >= 800, `${n}: ${i.w}x${i.h}`);
+  }
+});
+
+test("every shipyard ship has a transparent WebP no taller than 512", () => {
+  for (const { id } of SHIPS) {
+    const f = path.join(root, shipSrc(id));
+    assert.ok(fs.existsSync(f), `${shipSrc(id)} missing`);
+    const i = webpInfo(f);
+    assert.ok(i.alpha, `${id} has no alpha`);
+    assert.ok(i.h <= 512 && i.h >= 200 && i.w <= 820, `${id}: ${i.w}x${i.h}`);
   }
 });

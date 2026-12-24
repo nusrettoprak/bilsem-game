@@ -31,6 +31,8 @@ ITEMS = {
     "coin": (128, None),
     "gem": (128, None),
     **{f"island-{i}": (480, None) for i in range(1, 9)},
+    # Tersane gemileri (js/ships.js). Ham görsel yoksa assets/art'taki geçici resim kalır.
+    **{f"ship-{s}": (512, None) for s in ("rowboat", "sloop", "sloop-large", "pirate-small", "pirate-medium", "pirate-large", "ghost")},
 }
 # Opak görseller (sahne ve arka planlar): çıktı adı -> ham ad. Genişlik OPAQUE_WIDTH'e küçültülür.
 OPAQUE = {**{f"scene-{i}": f"island-{i}-scene" for i in range(1, 9)}, "map-sea": "map-sea", "bg-beach": "bg-beach"}

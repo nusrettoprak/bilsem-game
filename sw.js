@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "5b0f29408af2";
+const CACHE_VERSION = "b3d87e254e2e";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
@@ -50,6 +50,13 @@ const ASSETS = [
   "./assets/art/ship-13.webp",
   "./assets/art/ship-14.webp",
   "./assets/art/ship-15.webp",
+  "./assets/art/ship-ghost.webp",
+  "./assets/art/ship-pirate-large.webp",
+  "./assets/art/ship-pirate-medium.webp",
+  "./assets/art/ship-pirate-small.webp",
+  "./assets/art/ship-rowboat.webp",
+  "./assets/art/ship-sloop-large.webp",
+  "./assets/art/ship-sloop.webp",
   "./assets/img/icon-180.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png",
