@@ -5,7 +5,7 @@ import {
   createInitialState, loadState, saveState,
   isLevelUnlocked, isTestUnlocked, isLevelComplete,
   recordTestResult, resetProgress, unlockAll,
-  recordExamResult, EXAM_HISTORY_MAX,
+  recordExamResult, EXAM_HISTORY_MAX, EXAM_GOLD_MIN,
 } from "../js/state.js";
 
 function fakeStorage(initial = {}) {
@@ -174,4 +174,34 @@ test("exam: old or broken saves get an empty history; reset clears it", () => {
   assert.deepEqual(loadState(st).examHistory, []);
   const s = recordExamResult(createInitialState(), { results: exam(3), durationMs: 1, date: "x" }).state;
   assert.deepEqual(resetProgress(s).examHistory, []);
+});
+
+test("exam gives gold only with at least EXAM_GOLD_MIN correct", () => {
+  assert.equal(EXAM_GOLD_MIN, 15);
+  const base = { ...createInitialState(), gold: 5 };
+  const low = recordExamResult(base, { results: results(14, 30), durationMs: 1, date: "d" });
+  assert.equal(low.goldEarned, 0);
+  assert.equal(low.state.gold, 5);
+  const ok = recordExamResult(base, { results: results(15, 30), durationMs: 1, date: "d" });
+  assert.equal(ok.goldEarned, 15);
+  assert.equal(ok.state.gold, 20);
+});
+
+test("loadState gives an old save the starting ship and cleans junk ships", () => {
+  const old = { ...createInitialState(), gold: 40 };
+  delete old.ships; delete old.ship;
+  const st = fakeStorage({ [STORAGE_KEY]: JSON.stringify(old) });
+  const s = loadState(st);
+  assert.deepEqual(s.ships, ["pirate-medium"]);
+  assert.equal(s.ship, "pirate-medium");
+  const junk = fakeStorage({ [STORAGE_KEY]: JSON.stringify({ ...createInitialState(), ships: ["ghost", "zz"], ship: "zz" }) });
+  const j = loadState(junk);
+  assert.deepEqual(j.ships, ["pirate-medium", "ghost"]);
+  assert.equal(j.ship, "pirate-medium");
+});
+
+test("resetProgress also resets the ships", () => {
+  const s = resetProgress({ ...createInitialState(), ships: ["pirate-medium", "ghost"], ship: "ghost" });
+  assert.deepEqual(s.ships, ["pirate-medium"]);
+  assert.equal(s.ship, "pirate-medium");
 });

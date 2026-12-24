@@ -1,10 +1,12 @@
 // İlerleme kaydı: saf fonksiyonlar + localStorage okuma/yazma.
+import { DEFAULT_SHIP, sanitizeShips } from "./ships.js";
 
 export const STORAGE_KEY = "bilgi-korsani:v1";
 export const STATE_VERSION = 1;
 export const PASS_THRESHOLD = 8;
 export const TESTS_PER_LEVEL = 4;
 export const EXAM_HISTORY_MAX = 10;
+export const EXAM_GOLD_MIN = 15; // deneme sınavında altın için en az doğru
 
 export function createInitialState() {
   return {
@@ -15,6 +17,8 @@ export function createInitialState() {
     gold: 0,
     questionStats: {},
     examHistory: [],
+    ships: [DEFAULT_SHIP],
+    ship: DEFAULT_SHIP,
     settings: { sound: true, rate: 0.9 },
   };
 }
@@ -34,6 +38,7 @@ export function loadState(storage = globalThis.localStorage) {
       questionStats: { ...(data.questionStats || {}) },
       examHistory: Array.isArray(data.examHistory) ? data.examHistory.slice(-EXAM_HISTORY_MAX) : [],
       settings: { ...base.settings, ...(data.settings || {}) },
+      ...sanitizeShips(data.ships, data.ship),
     };
   } catch {
     return createInitialState();
@@ -78,14 +83,15 @@ function addStats(base, results) {
   return out;
 }
 
-/** Deneme sınavı sonucu: istatistik + altın (doğru sayısı) + geçmiş (son EXAM_HISTORY_MAX). */
+/** Deneme sınavı sonucu: istatistik + altın (en az EXAM_GOLD_MIN doğruysa doğru sayısı) + geçmiş. */
 export function recordExamResult(state, { results, durationMs, date }) {
   const correctCount = results.filter((r) => r.correct).length;
   const blankCount = results.filter((r) => r.blank).length;
   const entry = { date, total: results.length, correct: correctCount, blank: blankCount, ms: durationMs, stats: addStats({}, results) };
   const examHistory = [...(state.examHistory || []), entry].slice(-EXAM_HISTORY_MAX);
-  const next = { ...state, questionStats: addStats(state.questionStats, results), gold: state.gold + correctCount, examHistory };
-  return { state: next, goldEarned: correctCount, correctCount, blankCount };
+  const goldEarned = correctCount >= EXAM_GOLD_MIN ? correctCount : 0;
+  const next = { ...state, questionStats: addStats(state.questionStats, results), gold: state.gold + goldEarned, examHistory };
+  return { state: next, goldEarned, correctCount, blankCount };
 }
 
 export function recordTestResult(state, { levelId, levelIndex, testIndex, results }) {
