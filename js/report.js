@@ -10,6 +10,7 @@ export const TYPE_NAMES = {
   "g1-symmetry": "Simetri", "g1-memory-pos": "Konum hafızası",
   "g1-cubetop": "Küpe yukarıdan bakış", "g1-memory-detail": "Ayrıntı hafızası",
   "g1-progress": "Değişen örüntü", "g1-memory-order": "Sıra hafızası", "g1-cipher-num": "Sayı şifresi", "g1-puzzle": "Yapboz",
+  "g1-lines": "Çizgi takibi",
 };
 export const DIFF_LABELS = { 1: "kolay", 2: "orta", 3: "zor" };
 

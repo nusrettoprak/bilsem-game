@@ -473,3 +473,48 @@ export function puzzleStem(a, b) {
   s += QMARK(x, 0, cell); x += cell;
   return wrap(s, x, box);
 }
+
+/**
+ * Çizgi takibi resmi. slots[j][line] = j. sütunda çizginin sırası (0 üstte).
+ * Solda karakterler, sağda işaretli sandıklar; sorulan karakterin arkası sarı.
+ * Döner: { svg, ys } — ys[j] = j. sütunda her çizginin y'si.
+ */
+export function linesStem(slots, startSvgs, endSvgs, asked) {
+  const W = 640;
+  const ROW = 92;
+  const TOP = 56;
+  const H = TOP * 2 + ROW * 3;
+  const X0 = 104;
+  const X1 = W - 104;
+  const yOf = (s) => TOP + s * ROW;
+  const cols = slots.length;
+  const xOf = (j) => X0 + (j * (X1 - X0)) / (cols - 1);
+  const ys = slots.map((col) => col.map(yOf));
+  const trails = [0, 1, 2, 3]
+    .map((line) => {
+      let d = `M${X0 - 24} ${ys[0][line]} L${X0} ${ys[0][line]}`;
+      for (let j = 1; j < cols; j++) {
+        const xa = xOf(j - 1);
+        const xb = xOf(j);
+        const m = (xb - xa) / 2;
+        d += ` C${xa + m} ${ys[j - 1][line]} ${xb - m} ${ys[j][line]} ${xb} ${ys[j][line]}`;
+      }
+      d += ` L${X1 + 24} ${ys[cols - 1][line]}`;
+      return `<path class="trail" d="${d}" fill="none" stroke="#3a2a1c" stroke-width="7" stroke-linecap="round"/>`;
+    })
+    .join("");
+  const starts = startSvgs
+    .map((s, i) => {
+      const y = yOf(i);
+      const hi = i === asked ? `<circle cx="44" cy="${y}" r="40" fill="#ffd23f" stroke="#8b5a2b" stroke-width="4"/>` : "";
+      return hi + place(s, 8, y - 36, 72, 72);
+    })
+    .join("");
+  const ends = endSvgs
+    .map((s, i) => {
+      const y = yOf(i);
+      return `<rect x="${W - 84}" y="${y - 38}" width="76" height="76" rx="14" fill="#f6e7c1" stroke="#8b5a2b" stroke-width="5"/>` + place(s, W - 74, y - 28, 56, 56);
+    })
+    .join("");
+  return { svg: wrap(trails + starts + ends, W, H), ys };
+}
