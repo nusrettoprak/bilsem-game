@@ -1,6 +1,6 @@
 // Yapboz: "Bu iki parça birleşince hangisi olur?" Kare ızgarada bütün ve iki parça.
 // Seçenekler aynı sayıda kareden bağlantılı bütünler; yalnızca doğru olan iki parçayla (döndürerek de) kurulabilir.
-// D1: parçalar olduğu gibi yerleşir. D2: turuncu parçanın döndürülmesi gerekir.
+// D1: parçalar olduğu gibi yerleşir. D2: döndürmek gerekir (çoğunlukla turuncu parça).
 import { pieceBox, puzzleStem } from "../draw.js";
 import { int, pick, sample, requireDifficulty, uniqueIndex } from "./util.js";
 import { shuffle } from "../engine/rng.js";
@@ -33,12 +33,17 @@ function connected(cells) {
   return seen.size === cells.length;
 }
 
-/** Bütün, a ve b parçalarıyla (rotate: true ise döndürerek) tam kaplanabilir mi? */
-export function canTile(whole, a, b, { rotate }) {
+const orients = (cells, rotate, flip) => {
+  const base = rotate ? rots(cells) : [norm(cells)];
+  return flip ? [...base, ...(rotate ? rots(mirror(cells)) : [mirror(cells)])] : base;
+};
+
+/** Bütün, a ve b parçalarıyla (rotate: döndürerek, flip: ters çevirerek de) tam kaplanabilir mi? */
+export function canTile(whole, a, b, { rotate, flip = false }) {
   if (whole.length !== a.length + b.length) return false;
   const W = new Set(whole.map(k));
-  const aOr = rotate ? rots(a) : [norm(a)];
-  const bKeys = new Set((rotate ? rots(b) : [norm(b)]).map(keyOf));
+  const aOr = orients(a, rotate, flip);
+  const bKeys = new Set(orients(b, rotate, flip).map(keyOf));
   for (const oa of aOr) {
     for (const w of whole) {
       const dx = w[0] - oa[0][0], dy = w[1] - oa[0][1];
@@ -109,15 +114,26 @@ function attempt(rng, d) {
     b = turned;
   }
   const right = norm(whole);
+  // Yanlışlar: biri doğrudan bir kare kaydırılmış olabilir; ötekiler bir "yem" bütün ve onun çeşitlemeleri.
+  // Böylece doğru cevap "ötekilere en çok benzeyen" olmaz. Hiçbiri parçalar ters çevrilse bile kurulamaz.
   const seen = new Set([canon(right)]);
   const wrong = [];
-  const cands = shuffle([mirror(right), ...shuffle(moves(right), rng).slice(0, 8), ...[1, 2, 3, 4].map(() => grow(rng, n, inBox)).filter(Boolean)], rng);
+  const fits = (w) => rots(w).find((r) => Math.max(...r.map((p) => p[0])) <= BOX_W - 1 && Math.max(...r.map((p) => p[1])) <= BOX_H - 1);
+  const ok = (c) => {
+    const w = c && norm(c);
+    if (!w || w.length !== n || !connected(w) || seen.has(canon(w))) return null;
+    if (canTile(w, a, b, { rotate: true, flip: true })) return null;
+    return fits(w) || null;
+  };
+  const decoy = [1, 2, 3, 4, 5, 6].map(() => ok(grow(rng, n, inBox))).find(Boolean);
+  if (!decoy) return null;
+  seen.add(canon(decoy));
+  wrong.push(decoy);
+  const cands = shuffle([...shuffle(moves(decoy), rng).slice(0, 6), ...shuffle(moves(right), rng).slice(0, 2), ...[1, 2, 3].map(() => grow(rng, n, inBox))], rng);
   for (const c of cands) {
     if (wrong.length === 3) break;
-    const w = norm(c);
-    if (w.length !== n || !connected(w) || seen.has(canon(w))) continue;
-    if (Math.max(...w.map((p) => p[0])) > 3 || Math.max(...w.map((p) => p[1])) > 3) continue;
-    if (canTile(w, a, b, { rotate: true })) continue;
+    const w = ok(c);
+    if (!w) continue;
     seen.add(canon(w));
     wrong.push(w);
   }
