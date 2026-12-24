@@ -9,7 +9,7 @@ export const TYPE_NAMES = {
   "g1-cipher": "Şifre", "g1-fold": "Kâğıt katlama", "g1-partwhole": "Parça–bütün",
   "g1-symmetry": "Simetri", "g1-memory-pos": "Konum hafızası",
   "g1-cubetop": "Küpe yukarıdan bakış", "g1-memory-detail": "Ayrıntı hafızası",
-  "g1-progress": "Değişen örüntü", "g1-memory-order": "Sıra hafızası",
+  "g1-progress": "Değişen örüntü", "g1-memory-order": "Sıra hafızası", "g1-cipher-num": "Sayı şifresi",
 };
 export const DIFF_LABELS = { 1: "kolay", 2: "orta", 3: "zor" };
 

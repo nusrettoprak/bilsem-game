@@ -441,3 +441,8 @@ export function slotRow(n, asked, { cell = 100, gap = 16 } = {}) {
   }
   return wrap(s, w, h);
 }
+
+/** Büyük rakam (şifre anahtarı için). */
+export function digit(n, { color = "#3a2a1c" } = {}) {
+  return `<svg ${NS} viewBox="0 0 100 100" width="80" height="80"><text x="50" y="76" text-anchor="middle" font-size="78" font-weight="900" fill="${color}" font-family="system-ui, sans-serif">${n}</text></svg>`;
+}
