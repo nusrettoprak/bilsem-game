@@ -39,6 +39,8 @@ OPAQUE = {**{f"scene-{i}": f"island-{i}-scene" for i in range(1, 9)}, "map-sea":
 OPAQUE_WIDTH = 1600
 # Kopuk parça eşiği (en büyük parçaya oranla). parrot-happy: havada kalan tüneği at.
 KEEP_RATIO = {"parrot-happy": 0.3, **{f"island-{i}": 0.0005 for i in range(1, 9)}}  # adalarda martılar kalsın
+# Eflatun taşmasını temizle (yarı saydam sis/su eflatun zemine karışmış): yalnızca gemiler; adalarda mor mercan var.
+DESPILL = {n for n in ITEMS if n.startswith("ship-")}
 TALK_MAX_DIFF = 6.0  # baş dışındaki ortalama piksel farkı (0-255); üstündeyse konuşma karesi yazılmaz
 
 
@@ -65,6 +67,16 @@ def remove_background(im):
     rgb = np.clip((rgb - (1.0 - alpha[..., None]) * key) / safe, 0, 255)
     a[..., :3] = rgb
     a[..., 3] = alpha * 255.0
+    return a
+
+
+def despill(a):
+    """R ve B'nin ikisi de G'den büyükse (eflatuna kayma) farkı ikisinden de düş."""
+    a = a.copy()
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    spill = np.clip(np.minimum(r, b) - g, 0, None)
+    a[..., 0] = r - spill
+    a[..., 2] = b - spill
     return a
 
 
@@ -124,7 +136,10 @@ def main():
         if not src:
             print(f"  ! {name}: ham görsel yok, atlandı")
             continue
-        arrays[name] = drop_islands(remove_background(Image.open(src)), KEEP_RATIO.get(name, 0.02))
+        a = remove_background(Image.open(src))
+        if name in DESPILL:
+            a = despill(a)
+        arrays[name] = drop_islands(a, KEEP_RATIO.get(name, 0.02))
 
     boxes = {n: bbox(a) for n, a in arrays.items()}
     groups = {}

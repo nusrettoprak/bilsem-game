@@ -33,7 +33,7 @@ function shipPos(slots, i) {
 
 /** Seçili gemi: yandan görünüm, kutunun ortasında, alt kenara oturur; sola giderken aynalanır. */
 function shipInner(ship, flip) {
-  const size = SHIP * ship.scale;
+  const size = SHIP * 0.84 * ship.scale; // en büyük gemi bile üst sıradaki ada adına değmesin
   const off = (SHIP - size) / 2;
   return `<g class="ship-face${flip ? " flip" : ""}"><image class="ship-img" href="${shipSrc(ship.id)}" x="${off.toFixed(1)}" y="${(SHIP - size - 10).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/></g>`;
 }
