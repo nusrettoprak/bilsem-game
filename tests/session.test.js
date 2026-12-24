@@ -49,3 +49,11 @@ test("after 10 answers isDone and results has 10 entries with statKeys", () => {
   assert.equal(s.correctCount(), 5);
   assert.equal(s.answer(1), null);
 });
+
+test("a timed-out answer (-1) counts as wrong and reveals the right option", () => {
+  const s = createSession([{ statKey: "a", answer: 2 }, { statKey: "b", answer: 0 }]);
+  const r = s.answer(-1);
+  assert.deepEqual(r, { correct: false, correctIndex: 2 });
+  assert.equal(s.answer(2), null, "a late tap after the timeout is ignored");
+  assert.deepEqual(s.results(), [{ statKey: "a", correct: false }]);
+});
