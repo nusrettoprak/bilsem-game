@@ -50,7 +50,8 @@ function repeat(rng) {
   return {
     prompt: "Bu şifre hangi sayıyı gösterir?",
     stem: stemOf(key, code.map(sym)),
-    options: orders.map((t) => ({ text: t })),
+    optionShape: "wide",
+    options: orders.map((t) => ({ svg: row(t.split("-").map((n) => digit(n)), { gap: 4 }) })),
     optionKeys: orders,
     meta: { kind: "repeat", key, code },
   };

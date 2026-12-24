@@ -258,15 +258,16 @@ const DOWN = (x, y) =>
 /** Şifre: üstte anahtar (her sütunda şekil ↓ resim), altta çözülecek şekiller ve "?" kutusu. */
 export function cipherStem(pairs, code) {
   const cell = 80, colW = 110, keyH = cell + 40 + cell, gap = 30, step = cell + 10, eqW = 44;
-  const W = pairs.length * colW;
-  let s = `<rect x="0" y="0" width="${W}" height="${keyH + 20}" rx="16" fill="#fff8e1" stroke="#c9a46a" stroke-width="3"/>`;
+  const keyW = pairs.length * colW;
+  // Şekiller yan yana, sonra "=" ve tek "?" kutusu. Satır anahtardan genişse resim satıra göre genişler.
+  const rowW = code.length * step - 10 + eqW + cell;
+  const W = Math.max(keyW, rowW), kx = (W - keyW) / 2;
+  let s = `<rect x="${kx}" y="0" width="${keyW}" height="${keyH + 20}" rx="16" fill="#fff8e1" stroke="#c9a46a" stroke-width="3"/>`;
   pairs.forEach(([a, b], i) => {
-    const x = i * colW + (colW - cell) / 2;
-    s += place(a, x, 8, cell, cell) + DOWN(i * colW + colW / 2, cell + 12) + place(b, x, cell + 48, cell, cell);
+    const x = kx + i * colW + (colW - cell) / 2;
+    s += place(a, x, 8, cell, cell) + DOWN(kx + i * colW + colW / 2, cell + 12) + place(b, x, cell + 48, cell, cell);
   });
   const y = keyH + 20 + gap;
-  // Şekiller yan yana, sonra "=" ve tek "?" kutusu.
-  const rowW = code.length * step - 10 + eqW + cell;
   const x0 = (W - rowW) / 2;
   code.forEach((c, i) => (s += place(c, x0 + i * step, y, cell, cell)));
   const xe = x0 + code.length * step - 10;

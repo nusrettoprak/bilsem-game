@@ -47,3 +47,12 @@ test("g1-cipher-num D2: repeated-symbol codes and reverse questions both appear"
   }
   assert.deepEqual([...kinds].sort(), ["repeat", "reverse"]);
 });
+
+test("g1-cipher-num D2: 4-digit answers are drawn as pictures so they fit the box", () => {
+  for (let s = 1; s <= 100; s++) {
+    const q = gen.make(makeRng(s), 2);
+    if (q.meta.kind !== "repeat") continue;
+    assert.equal(q.optionShape, "wide");
+    q.options.forEach((o) => assert.ok(o.svg && o.text === undefined, `seed ${s}`));
+  }
+});

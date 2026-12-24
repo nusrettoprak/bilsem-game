@@ -13,8 +13,8 @@ test("map has 8 slots with names and coordinates inside 1600x900", () => {
   for (const p of mapSlots) assert.ok(p.x > 0 && p.x < 1600 && p.y > 0 && p.y < 900);
 });
 
-test("ships islands 1-6 with ids and names", () => {
-  assert.equal(levels.length, 6);
+test("ships islands 1-7 with ids and names", () => {
+  assert.equal(levels.length, 7);
   levels.forEach((l, i) => {
     assert.equal(l.id, `g1-l${i + 1}`);
     assert.equal(l.name, slotNames[i]);
@@ -133,5 +133,25 @@ test("a save that finished island 5 sees island 6 open; unlock-all opens all 6",
   for (let l = 0; l < 5; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
   assert.equal(isLevelUnlocked(st, 5), true);
   assert.equal(isLevelUnlocked({ ...createInitialState(), unlockedLevel: 5 }, 5), true);
-  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, 5);
+  assert.equal(unlockAll(createInitialState(), levels.length).unlockedLevel, levels.length - 1);
+});
+
+test("island 7 (Deniz Kızı Lagünü) brings the new types: easy in chests 1-2, harder in 3-4", () => {
+  const l7 = levels[6];
+  assert.equal(l7.id, "g1-l7");
+  assert.equal(l7.name, "Deniz Kızı Lagünü");
+  assert.equal(l7.secondsPerQuestion, undefined, "no timer on island 7");
+  const fresh = (t) => l7.pool.filter((e) => !e.review && (!e.tests || e.tests.includes(t))).map((e) => `${e.generator.id}@${e.difficulty}`).sort();
+  assert.deepEqual(fresh(0), ["g1-cipher-num@1", "g1-memory-order@1", "g1-puzzle@1"]);
+  assert.deepEqual(fresh(1), fresh(0));
+  assert.deepEqual(fresh(2), ["g1-cipher-num@2", "g1-memory-order@2", "g1-puzzle@2"]);
+  assert.deepEqual(fresh(3), fresh(2));
+});
+
+test("a save that finished island 6 sees island 7 open", async () => {
+  const { createInitialState, recordTestResult, isLevelUnlocked } = await import("../js/state.js");
+  let st = createInitialState();
+  const results = Array.from({ length: 10 }, (_, i) => ({ statKey: "g1-odd@1", correct: i < 9 }));
+  for (let l = 0; l < 6; l++) for (let t = 0; t < 4; t++) st = recordTestResult(st, { levelIndex: l, levelId: levels[l].id, testIndex: t, results }).state;
+  assert.equal(isLevelUnlocked(st, 6), true);
 });

@@ -57,3 +57,12 @@ test("analogyRow: A → B , C → ? in one wide row", async () => {
   assert.equal((s.match(/class="arrow"/g) || []).length, 2);
   assert.match(s, /\?/);
 });
+
+test("cipherStem: a 3-pair key keeps the whole code row inside the picture", async () => {
+  const { cipherStem: cs, shape: sh } = await import("../js/draw.js");
+  const svg = cs([0, 1, 2].map(() => [sh("circle"), sh("star")]), [sh("circle"), sh("star"), sh("heart")]);
+  const xs = [...svg.matchAll(/<svg x="(-?[\d.]+)"/g)].map((m) => Number(m[1]));
+  const W = Number(/viewBox="0 0 ([\d.]+) /.exec(svg)[1]);
+  assert.ok(Math.min(...xs) >= 0, `left cut: ${Math.min(...xs)}`);
+  assert.ok(Math.max(...xs) + 80 <= W, "right cut");
+});
