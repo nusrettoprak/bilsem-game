@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "d1658eac5523";
+const CACHE_VERSION = "33bf681c9f12";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",

@@ -192,16 +192,16 @@ test("loadState gives an old save the starting ship and cleans junk ships", () =
   delete old.ships; delete old.ship;
   const st = fakeStorage({ [STORAGE_KEY]: JSON.stringify(old) });
   const s = loadState(st);
-  assert.deepEqual(s.ships, ["pirate-medium"]);
-  assert.equal(s.ship, "pirate-medium");
+  assert.deepEqual(s.ships, ["rowboat"]);
+  assert.equal(s.ship, "rowboat");
   const junk = fakeStorage({ [STORAGE_KEY]: JSON.stringify({ ...createInitialState(), ships: ["ghost", "zz"], ship: "zz" }) });
   const j = loadState(junk);
-  assert.deepEqual(j.ships, ["pirate-medium", "ghost"]);
-  assert.equal(j.ship, "pirate-medium");
+  assert.deepEqual(j.ships, ["rowboat", "ghost"]);
+  assert.equal(j.ship, "rowboat");
 });
 
 test("resetProgress also resets the ships", () => {
   const s = resetProgress({ ...createInitialState(), ships: ["pirate-medium", "ghost"], ship: "ghost" });
-  assert.deepEqual(s.ships, ["pirate-medium"]);
-  assert.equal(s.ship, "pirate-medium");
+  assert.deepEqual(s.ships, ["rowboat"]);
+  assert.equal(s.ship, "rowboat");
 });

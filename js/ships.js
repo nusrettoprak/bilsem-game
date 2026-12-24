@@ -1,14 +1,14 @@
 // Tersane: satın alınabilir gemiler ve saf alma/seçme kuralları.
 
-export const DEFAULT_SHIP = "pirate-medium";
+export const DEFAULT_SHIP = "rowboat"; // herkes küçük kayıkla başlar
 
 // scale: haritada geminin göreli büyüklüğü (büyük gemi biraz daha büyük görünür).
 export const SHIPS = [
-  { id: "rowboat", name: "Küçük Kayık", price: 20, scale: 0.8 },
+  { id: "rowboat", name: "Küçük Kayık", price: 0, scale: 0.8 },
   { id: "sloop", name: "Yelkenli", price: 60, scale: 0.88 },
   { id: "sloop-large", name: "Büyük Yelkenli", price: 120, scale: 0.96 },
   { id: "pirate-small", name: "Küçük Korsan Gemisi", price: 180, scale: 0.96 },
-  { id: "pirate-medium", name: "Korsan Gemisi", price: 0, scale: 1 },
+  { id: "pirate-medium", name: "Korsan Gemisi", price: 240, scale: 1 },
   { id: "pirate-large", name: "Büyük Kalyon", price: 300, scale: 1.1 },
   { id: "ghost", name: "Hayalet Gemi", price: 500, scale: 1.12 },
 ];
