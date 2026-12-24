@@ -94,6 +94,11 @@ export function recordExamResult(state, { results, durationMs, date }) {
   return { state: next, goldEarned, correctCount, blankCount };
 }
 
+/** Bütün adaların dört testi de geçildi mi (son kutlama için)? */
+export function allLevelsComplete(state, levels) {
+  return levels.every((l) => isLevelComplete(state, l.id));
+}
+
 export function recordTestResult(state, { levelId, levelIndex, testIndex, results }) {
   const correctCount = results.filter((r) => r.correct).length;
   const passed = correctCount >= PASS_THRESHOLD;

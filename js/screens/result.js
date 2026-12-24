@@ -1,5 +1,5 @@
 // Sonuç ekranı: puanı kaydeder; geçtiyse sandık açılır, altınlar sayaca uçar (≤ 3 sn, dokununca atlanır).
-import { recordTestResult } from "../state.js";
+import { recordTestResult, allLevelsComplete } from "../state.js";
 import { mountMascot } from "../mascot.js";
 import { createSequence, coinArcs, prefersReducedMotion } from "../effects.js";
 import { celebrate } from "./celebrate.js";
@@ -139,7 +139,7 @@ export function render(root, params, ctx) {
       celebrateTimer = setTimeout(() => {
         stopCelebration = celebrate(el, {
           islandName: level.name,
-          final: levelIndex === ctx.levels.length - 1,
+          final: levelIndex === ctx.levels.length - 1 && allLevelsComplete(r.state, ctx.levels),
           audio,
           onDone: () => ctx.navigate("map", { sailFrom: levelIndex }),
         });

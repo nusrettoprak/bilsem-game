@@ -205,3 +205,11 @@ test("resetProgress also resets the ships", () => {
   assert.deepEqual(s.ships, ["rowboat"]);
   assert.equal(s.ship, "rowboat");
 });
+
+test("allLevelsComplete is true only when every island's four tests are passed", async () => {
+  const { allLevelsComplete } = await import("../js/state.js");
+  const levels = [{ id: "a" }, { id: "b" }];
+  const s = { ...createInitialState(), unlockedLevel: 1, passedTests: { b: [0, 1, 2, 3] } };
+  assert.equal(allLevelsComplete(s, levels), false, "unlock-all then finishing the last island first");
+  assert.equal(allLevelsComplete({ ...s, passedTests: { a: [0, 1, 2, 3], b: [0, 1, 2, 3] } }, levels), true);
+});

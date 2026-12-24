@@ -1,6 +1,6 @@
 // Çizgi takibi: soldaki 4 karakterden birinin çizgisini izle, sağdaki hangi şekle ulaştığını bul.
 // Çizgiler sütunlar arasında komşu yer değiştirerek kesişir; hepsi aynı renk (renkle çözülemez).
-// D1: 1–3 kesişme, D2: en az 4 kesişme. Sorulan çizgi asla düz karşıya gitmez.
+// D1: 1–3 kesişme, D2: en az 4 kesişme. Hedef şekil her başlangıç için eşit olasılıklı (tahminle bulunamaz).
 import { linesStem, SAFE_COLORS } from "../draw.js";
 import { icon, ICON_GROUPS, ICON_TR } from "../icons.js";
 import { KINDS, sample, pick, requireDifficulty, itemKey, itemSvg, uniqueIndex } from "./util.js";
@@ -31,16 +31,24 @@ const gen = {
   make(rng, d) {
     requireDifficulty(gen, d);
     const rule = RULES[d];
+    // Önce soru ve hedef eşit olasılıkla seçilir (başlangıç sırası cevabı ele vermesin),
+    // sonra o hedefe giden bir çizgi düzeni aranır. Düz karşı ancak çizgi en az iki kez kesişip döndüyse.
+    const asked = Math.floor(rng() * 4);
+    const target = Math.floor(rng() * 4);
     let steps;
     let perm;
+    let askedCrossings;
     for (;;) {
       steps = Array.from({ length: rule.steps }, () => pick(rng, STEP_SWAPS));
-      const crossings = steps.reduce((n, s) => n + s.length, 0);
-      perm = trace(steps).at(-1);
-      if (crossings >= rule.min && crossings <= rule.max && perm.some((p, i) => p !== i)) break;
+      const crossings = steps.reduce((n, st) => n + st.length, 0);
+      if (crossings < rule.min || crossings > rule.max) continue;
+      const slots = trace(steps);
+      perm = slots.at(-1);
+      if (perm[asked] !== target) continue;
+      askedCrossings = slots.reduce((n, col, j) => n + (j > 0 && col[asked] !== slots[j - 1][asked] ? 1 : 0), 0);
+      if (target === asked && askedCrossings < 2) continue;
+      break;
     }
-    const movers = [0, 1, 2, 3].filter((i) => perm[i] !== i);
-    const asked = pick(rng, movers);
     const starts = sample(rng, ICON_GROUPS.animals, 4);
     const ends = sample(rng, KINDS, 4).map((k) => itemKey(k, pick(rng, SAFE_COLORS)));
     const { svg, ys } = linesStem(trace(steps), starts.map((n) => icon(n)), ends.map(itemSvg), asked);
@@ -55,7 +63,7 @@ const gen = {
       stem: { svg },
       options: optionKeys.map((k) => ({ svg: itemSvg(k) })),
       optionKeys,
-      meta: { steps, perm, asked, starts, ends, ys, crossings: steps.reduce((n, s) => n + s.length, 0) },
+      meta: { steps, perm, asked, starts, ends, ys, askedCrossings, crossings: steps.reduce((n, s) => n + s.length, 0) },
     };
   },
   check(q) {

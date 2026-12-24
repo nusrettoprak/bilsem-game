@@ -21,7 +21,7 @@ for (const d of [1, 2]) {
       assert.deepEqual([...q.optionKeys].sort(), [...ends].sort(), "options are the four chest marks");
       assert.equal(new Set(ends).size, 4);
       assert.equal(new Set(starts).size, 4);
-      assert.notEqual(perm[asked], asked, "never straight across");
+      if (perm[asked] === asked) assert.ok(q.meta.askedCrossings >= 2, "straight across only after the line has wandered off and back");
       assert.equal(q.prompt, `${cap(ICON_TR[starts[asked]])} hangi şekle ulaşır?`);
       // every column keeps the lines at least 18 px apart
       for (const col of ys) {
@@ -42,5 +42,24 @@ test("g1-lines: all trails share one colour, so colour gives nothing away", () =
     const colours = new Set([...svg.matchAll(/<path class="trail"[^>]*stroke="([^"]+)"/g)].map((m) => m[1]));
     assert.equal(colours.size, 1, [...colours].join());
     assert.equal((svg.match(/<path class="trail"/g) || []).length, 4);
+  }
+});
+
+test("g1-lines: the start row alone does not give the answer away", () => {
+  for (const d of [1, 2]) {
+    const counts = [0, 1, 2, 3].map(() => [0, 0, 0, 0]);
+    let straight = 0;
+    for (let s = 1; s <= 2000; s++) {
+      const q = gen.make(makeRng(s), d);
+      const { perm, asked } = q.meta;
+      counts[asked][perm[asked]]++;
+      if (perm[asked] === asked) straight++;
+    }
+    for (let row = 0; row < 4; row++) {
+      const total = counts[row].reduce((a, b) => a + b, 0);
+      const best = Math.max(...counts[row]) / total;
+      assert.ok(best <= 0.4, `D${d} row ${row}: best fixed guess wins ${best.toFixed(2)} (${counts[row]})`);
+    }
+    assert.ok(straight > 0, `D${d}: straight-across answers happen too`);
   }
 });
