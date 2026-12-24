@@ -25,9 +25,14 @@ export function checkGenerator(gen, { seeds = 200 } = {}) {
   for (const d of gen.difficulties) {
     for (let s = 1; s <= seeds; s++) {
       const where = `${gen.id} D${d} seed ${s}`;
-      const t0 = performance.now();
-      const q = gen.make(makeRng(s), d);
-      assert.ok(performance.now() - t0 < 50, `${where}: too slow`);
+      // Hız: anlık makine yükü testi bozmasın diye yavaş ölçüm iki kez daha denenir; üçü de yavaşsa hata.
+      let q, fast = false;
+      for (let t = 0; t < 3 && !fast; t++) {
+        const t0 = performance.now();
+        q = gen.make(makeRng(s), d);
+        fast = performance.now() - t0 < 50;
+      }
+      assert.ok(fast, `${where}: too slow`);
       assert.deepEqual(validateQuestion(q), [], where);
       assert.equal(q.options.length, 4, where);
       assert.equal(q.optionKeys.length, 4, where);

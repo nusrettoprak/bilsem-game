@@ -146,6 +146,7 @@ test("island 7 (Deniz Kızı Lagünü) brings the new types: easy in chests 1-2,
   assert.deepEqual(fresh(1), fresh(0));
   assert.deepEqual(fresh(2), ["g1-cipher-num@2", "g1-memory-order@2", "g1-puzzle@2"]);
   assert.deepEqual(fresh(3), fresh(2));
+  assert.ok(l7.pool.some((e) => e.review && e.generator.id === "g1-sequence" && e.difficulty === 3), "hard missing-picture patterns in review");
 });
 
 test("a save that finished island 6 sees island 7 open", async () => {

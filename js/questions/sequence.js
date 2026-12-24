@@ -1,6 +1,9 @@
 // Örüntü: sıradaki öğeyi bul.
-// D1: AB / ABC tekrarı. D2: AAB / ABB tekrarı (iki tam tur) ya da birer artan/azalan zar noktaları.
+// D1: AB / ABC tekrarı; yarısı "eksik olanı bul" (7 resimlik sırada boşluk herhangi bir yerde).
+// D2: AAB / ABB tekrarı (iki tam tur) ya da birer artan/azalan zar noktaları.
+// D3: AAB / ABB / ABCC resim sırası (8 öğe); boşluk başta ya da yan yana iki boşluk.
 import { row, wrap, COLORS, OUTLINE, SAFE_COLORS } from "../draw.js";
+import { icon, ICON_NAMES } from "../icons.js";
 import { KINDS, int, pick, sample, requireDifficulty, itemKey, itemSvg, randomItem, fillOptions, uniqueIndex } from "./util.js";
 
 // Zar yüzü düzeni (1-6).
@@ -19,7 +22,75 @@ function dotTile(key) {
   const pips = PIPS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${COLORS[color]}" stroke="${OUTLINE}" stroke-width="3"/>`).join("");
   return wrap(`<rect x="6" y="6" width="88" height="88" rx="16" fill="#fffdf5" stroke="${OUTLINE}" stroke-width="3"/>${pips}`, 100, 100);
 }
-const svgOf = (key) => (key.startsWith("dots|") ? dotTile(key) : itemSvg(key));
+const iconKey = (n) => `icon|${n}`;
+const svgOf = (key) => (key.startsWith("dots|") ? dotTile(key) : key.startsWith("icon|") ? icon(key.slice(5)) : itemSvg(key));
+
+// "Eksik olanı bul": tam sıra + boşluk indeksleri.
+function missingRow(rng, cycleNames, len, gaps) {
+  const seq = Array.from({ length: len }, (_, i) => iconKey(cycleNames[i % cycleNames.length]));
+  const items = [...new Set(seq)];
+  const others = () => iconKey(pick(rng, ICON_NAMES.filter((n) => !cycleNames.includes(n))));
+  if (gaps.length === 1) {
+    const right = seq[gaps[0]];
+    const optionKeys = fillOptions(rng, right, sample(rng, items.filter((k) => k !== right), items.length - 1), others);
+    return { seq, gaps, optionKeys, options: optionKeys.map((k) => ({ svg: svgOf(k) })) };
+  }
+  // İki boşluk: 2x2 düzen (her konumda iki aday, her biri iki kez) — sayarak bulunamaz.
+  const [x, y] = gaps.map((g) => seq[g]);
+  const u = pick(rng, items.filter((k) => k !== x));
+  const v = pick(rng, items.filter((k) => k !== y));
+  const pairs = [[x, y], [u, y], [x, v], [u, v]];
+  return {
+    seq, gaps,
+    optionKeys: pairs.map((p) => p.join("+")),
+    options: pairs.map((p) => ({ svg: row(p.map(svgOf), { gap: 8 }) })),
+    optionShape: "wide",
+  };
+}
+
+function missingEasy(rng) {
+  const period = rng() < 0.5 ? 2 : 3;
+  return { ...missingRow(rng, sample(rng, ICON_NAMES, period), 7, [int(rng, 0, 6)]), cycle: period === 2 ? "AB" : "ABC" };
+}
+
+function missingHard(rng) {
+  const cycle = pick(rng, ["AAB", "ABB", "ABCC"]);
+  const names = sample(rng, ICON_NAMES, cycle === "ABCC" ? 3 : 2);
+  const letters = { A: names[0], B: names[1], C: names[2] };
+  const cycleNames = [...cycle].map((c) => letters[c]);
+  const two = rng() < 0.5;
+  const gaps = two ? (() => { const g = int(rng, 0, 6); return [g, g + 1]; })() : [int(rng, 0, 1)];
+  return { ...missingRow(rng, cycleNames, 8, gaps), cycle };
+}
+
+function missingQuestion(rng, d) {
+  const r = d === 1 ? missingEasy(rng) : missingHard(rng);
+  const cells = r.seq.map((k, i) => (r.gaps.includes(i) ? null : svgOf(k)));
+  return {
+    prompt: r.gaps.length > 1 ? "Soru işaretlerinin yerine hangileri gelmeli?" : "Soru işaretinin yerine hangisi gelmeli?",
+    stem: { svg: row(cells, { gap: 10 }) },
+    options: r.options,
+    optionKeys: r.optionKeys,
+    ...(r.optionShape ? { optionShape: r.optionShape } : {}),
+    meta: { kind: "missing", seq: r.seq, gaps: r.gaps, cycle: r.cycle },
+  };
+}
+
+// Bilinen öğelerle tutarlı en kısa dönemle boşlukları doldurur.
+function fillGaps(seq, gaps) {
+  for (let p = 1; p <= seq.length / 2; p++) {
+    const val = new Map();
+    let ok = true;
+    seq.forEach((v, i) => {
+      if (gaps.includes(i)) return;
+      const c = i % p;
+      if (val.has(c) && val.get(c) !== v) ok = false;
+      val.set(c, v);
+    });
+    if (ok && gaps.every((g) => val.has(g % p))) return gaps.map((g) => val.get(g % p));
+  }
+  return null;
+}
 
 function easy(rng) {
   const period = rng() < 0.5 ? 2 : 3;
@@ -30,7 +101,7 @@ function easy(rng) {
   const shownLen = period === 2 ? int(rng, 4, 5) : 5;
   const shown = Array.from({ length: shownLen }, (_, i) => cycle[i % period]);
   const optionKeys = fillOptions(rng, cycle[shownLen % period], sample(rng, cycle, period), () => randomItem(rng));
-  return { shown, optionKeys, meta: { shown } };
+  return { shown, optionKeys, meta: { shown, kind: "next" } };
 }
 
 function repeat(rng) {
@@ -63,9 +134,12 @@ function grow(rng) {
 const gen = {
   id: "g1-sequence",
   type: "sequence",
-  difficulties: [1, 2],
+  difficulties: [1, 2, 3],
   make(rng, d) {
     requireDifficulty(gen, d);
+    if (d === 3 || (d === 1 && rng() < 0.5)) {
+      return { id: gen.id, type: gen.type, answer: 0, difficulty: d, ...missingQuestion(rng, d) };
+    }
     const { shown, optionKeys, meta } = d === 1 ? easy(rng) : rng() < 0.5 ? repeat(rng) : grow(rng);
     return {
       id: gen.id,
@@ -80,6 +154,11 @@ const gen = {
     };
   },
   check(q) {
+    if (q.meta.kind === "missing") {
+      // Boşluklar oracle'a görünmez: yalnız bilinen öğelerden çözülür.
+      const fill = fillGaps(q.meta.seq.map((v, i) => (q.meta.gaps.includes(i) ? null : v)), q.meta.gaps);
+      return fill ? uniqueIndex(q.optionKeys, fill.join("+")) : -1;
+    }
     const s = q.meta.shown;
     if (q.meta.grow) {
       const [, n1, color] = s[s.length - 1].split("|");
