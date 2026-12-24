@@ -2,8 +2,9 @@
 import { SHIPS, shipSrc, buyShip, selectShip } from "../ships.js";
 import { coinSvg } from "../art.js";
 
-const CONFIRM_MS = 3000; // "Emin misin?" bu kadar bekler, sonra eski haline döner
-const ARM_MS = 400; // çift dokunuşun ikincisi onay sayılmasın
+const CONFIRM_MS = 8000; // "Emin misin?" en az bu kadar bekler, sonra eski haline döner
+const AFTER_SPEECH_MS = 4000; // papağan "tekrar dokun" dedikten sonra da bu kadar açık kalır
+const ARM_MS = 1000; // art arda hızlı dokunuşlar onay sayılmasın
 
 function card(ship, state, pendingId) {
   const owned = state.ships.includes(ship.id);
@@ -25,7 +26,7 @@ function card(ship, state, pendingId) {
     cls = "buyable";
     action = `<button class="btn" type="button" data-act="buy">${coinSvg({ size: 30 })} ${ship.price} Satın al</button>`;
   } else {
-    action = `<button class="btn secondary" type="button" disabled>${coinSvg({ size: 30 })} ${ship.price}</button>`;
+    action = `<button class="btn secondary short" type="button" data-act="short" aria-disabled="true">${coinSvg({ size: 30 })} ${ship.price}</button>`;
     note = `<div class="yard-note">${short} altın daha lazım</div>`;
   }
   return `<div class="yard-card ${cls}" data-id="${ship.id}">
@@ -83,11 +84,21 @@ export function render(root, _params, ctx) {
       clearPending();
       pendingId = id;
       armedAt = Date.now();
-      pendingTimer = setTimeout(() => {
-        pendingId = null;
-        paint();
-      }, CONFIRM_MS);
-      audio.speak(`${ship.name} ${ship.price} altın. Almak için tekrar dokun.`);
+      const expire = (ms) => {
+        clearTimeout(pendingTimer);
+        pendingTimer = setTimeout(() => {
+          pendingId = null;
+          paint();
+        }, ms);
+      };
+      expire(CONFIRM_MS);
+      const startedAt = armedAt;
+      audio.speak(`${ship.name} ${ship.price} altın. Almak için tekrar dokun.`).then(() => {
+        // Ses bittiğinde hâlâ bu onay bekliyorsa en az AFTER_SPEECH_MS daha açık kalsın.
+        if (pendingId === id && armedAt === startedAt) {
+          expire(Math.max(AFTER_SPEECH_MS, CONFIRM_MS - (Date.now() - startedAt)));
+        }
+      });
     } else if (act === "confirm") {
       if (Date.now() - armedAt < ARM_MS) return;
       clearPending();
@@ -97,7 +108,7 @@ export function render(root, _params, ctx) {
         audio.playSfx("treasure");
         audio.speak(`Yeni geminin hayırlı olsun! ${ship.name} artık senin.`);
       }
-    } else if (!act && c.classList.contains("locked")) {
+    } else if (act === "short" || (!act && c.classList.contains("locked"))) {
       audio.playSfx("tap");
       audio.speak(`${ship.name} için ${ship.price - state.gold} altın daha lazım. Hazineleri bulmaya devam!`);
       return;
