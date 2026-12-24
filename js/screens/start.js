@@ -1,5 +1,5 @@
 // Açılış ekranı: "Başla" dokunuşu iPad'de sesi açar.
-import { REST_FRAME, shipFrameSrc } from "../ship-frames.js";
+import { currentShip, shipSrc } from "../ships.js";
 import { mountMascot } from "../mascot.js";
 
 export function render(root, _params, ctx) {
@@ -7,7 +7,7 @@ export function render(root, _params, ctx) {
   el.className = "screen start beach";
   el.innerHTML = `
     <h1>Bilgi Korsanı</h1>
-    <div class="ship-wrap"><img class="start-ship" src="${shipFrameSrc(REST_FRAME)}" alt="" draggable="false"></div>
+    <div class="ship-wrap"><img class="start-ship" src="${shipSrc(currentShip(ctx.getState()).id)}" alt="" draggable="false"></div>
     <button class="btn" type="button">Başla ⚓</button>
     <img class="start-pirate" src="assets/art/pirate-happy.webp" alt="" draggable="false">
   `;

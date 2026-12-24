@@ -1,7 +1,7 @@
 // Hazine haritası: adalar (seviyeler), rota, gemi ve altın sayacı.
 import { isLevelUnlocked, isLevelComplete } from "../state.js";
 import { lockSvg, coinSvg, gearSvg } from "../art.js";
-import { SHIP_FRAMES, SHIP_SIZE, REST_FRAME, shipFrameSrc, shipFrameFor } from "../ship-frames.js";
+import { currentShip, shipSrc } from "../ships.js";
 import { attachLongPress, openParentMenu } from "./parent-menu.js";
 
 const W = 1600;
@@ -31,13 +31,11 @@ function shipPos(slots, i) {
   return { x: Math.min(W - 120, p.x + 95), y: 450 };
 }
 
-function shipInner(frame) {
-  const k = SHIP / SHIP_SIZE;
-  const d = SHIP_FRAMES[frame].deck;
-  const ch = SHIP * 0.21;
-  const cw = ch * (48 / 83);
-  return `<image class="ship-img" href="${shipFrameSrc(frame)}" x="0" y="0" width="${SHIP}" height="${SHIP}"/>
-    <image class="captain" href="assets/art/pirate-idle.webp" x="${(d.x * k - cw / 2).toFixed(1)}" y="${(d.y * k - ch * 0.92).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}"/>`;
+/** Seçili gemi: yandan görünüm, kutunun ortasında, alt kenara oturur; sola giderken aynalanır. */
+function shipInner(ship, flip) {
+  const size = SHIP * ship.scale;
+  const off = (SHIP - size) / 2;
+  return `<g class="ship-face${flip ? " flip" : ""}"><image class="ship-img" href="${shipSrc(ship.id)}" x="${off.toFixed(1)}" y="${(SHIP - size - 10).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" preserveAspectRatio="xMidYMax meet"/></g>`;
 }
 
 function label(name, y) {
@@ -92,12 +90,15 @@ export function render(root, params, ctx) {
         <path d="${routePath(mapSlots)}" fill="none" stroke="#fff7e0" stroke-width="9" stroke-dasharray="4 22" stroke-linecap="round" opacity=".85"/>
         ${islandsSvg}
         <g class="ship" style="transform: translate(${start.x - SHIP / 2}px, ${start.y - SHIP / 2}px)">
-          <g class="ship-inner">${shipInner(from ? shipFrameFor(to.x - from.x, to.y - from.y) : REST_FRAME)}</g>
+          <g class="ship-inner">${shipInner(currentShip(state), Boolean(from) && to.x < from.x)}</g>
         </g>
       </svg>
       <div class="hud">
         <div class="gold">${coinSvg({ size: 44 })}<span>${state.gold}</span></div>
-        <button class="btn exam-btn" type="button">🧭 Deneme sınavı</button>
+        <div class="hud-mid">
+          <button class="btn yard-btn" type="button">⚓ Tersane</button>
+          <button class="btn exam-btn" type="button">🧭 Deneme sınavı</button>
+        </div>
         <button class="gear" type="button" aria-label="Ebeveyn menüsü">${gearSvg({ size: 46 })}</button>
       </div>
     </div>`;
@@ -123,6 +124,11 @@ export function render(root, params, ctx) {
       audio.playSfx("tap");
       audio.speak(i < levels.length ? "Bu ada henüz kilitli. Önceki adanın hazinelerini bul!" : "Bu ada yakında açılacak.");
     }
+  });
+
+  el.querySelector(".yard-btn").addEventListener("click", () => {
+    audio.playSfx("tap");
+    ctx.navigate("shipyard");
   });
 
   el.querySelector(".exam-btn").addEventListener("click", () => {

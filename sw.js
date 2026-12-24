@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek. Yayından önce: node tools/update-sw.mjs (listeyi ve sürümü günceller).
-const CACHE_VERSION = "b3d87e254e2e";
+const CACHE_VERSION = "9d0aa7f99423";
 const CACHE = `bilgi-korsani-${CACHE_VERSION}`;
 const ASSETS = [
   "./",
@@ -34,22 +34,6 @@ const ASSETS = [
   "./assets/art/scene-6.webp",
   "./assets/art/scene-7.webp",
   "./assets/art/scene-8.webp",
-  "./assets/art/ship-00.webp",
-  "./assets/art/ship-01.webp",
-  "./assets/art/ship-02.webp",
-  "./assets/art/ship-03.webp",
-  "./assets/art/ship-04.webp",
-  "./assets/art/ship-05.webp",
-  "./assets/art/ship-06.webp",
-  "./assets/art/ship-07.webp",
-  "./assets/art/ship-08.webp",
-  "./assets/art/ship-09.webp",
-  "./assets/art/ship-10.webp",
-  "./assets/art/ship-11.webp",
-  "./assets/art/ship-12.webp",
-  "./assets/art/ship-13.webp",
-  "./assets/art/ship-14.webp",
-  "./assets/art/ship-15.webp",
   "./assets/art/ship-ghost.webp",
   "./assets/art/ship-pirate-large.webp",
   "./assets/art/ship-pirate-medium.webp",
@@ -121,7 +105,6 @@ const ASSETS = [
   "./js/screens/question.js",
   "./js/screens/result.js",
   "./js/screens/start.js",
-  "./js/ship-frames.js",
   "./js/ships.js",
   "./js/state.js",
   "./manifest.webmanifest"
